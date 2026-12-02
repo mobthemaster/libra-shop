@@ -8,9 +8,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202192346">
+<link rel="stylesheet" href="style.css?v=20261202193607">
 </head>
 <body>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-word"><span>Bruce's</span> <span>Locker</span></div>
+  <div class="ld-foot"><span>Libra RP</span><span class="ld-count" id="ldCount">0</span></div>
+  <div class="ld-bar" id="ldBar"></div>
+</div>
+
+<button class="music-btn" id="musicBtn" type="button" aria-label="Music" aria-expanded="false" aria-controls="musicPanel">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1ed760"/><path d="M6.2 9.6c3.8-1.1 8.2-.8 11.5 1.1M6.8 12.6c3.2-.9 6.8-.6 9.5 1M7.4 15.4c2.6-.7 5.3-.5 7.4.8" fill="none" stroke="#0b0b0e" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <span class="m-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+<div class="music-panel" id="musicPanel" role="dialog" aria-label="Music">
+  <div class="mp-head"><strong>Now playing</strong><span>EsDeeKid</span><button class="x" id="musicClose" type="button" aria-label="Close music">×</button></div>
+  <div class="mp-player" id="spotifyHost"></div>
+  <div class="mp-list" id="musicList"></div>
+  <p class="mp-note">Plays through Spotify. Log in to Spotify in this browser for full songs.</p>
+</div>
 
 <nav class="nav" id="nav">
   <div class="wrap">
@@ -31,7 +47,7 @@
     <div class="wrap hero-copy" id="heroCopy">
       <p class="kicker" data-intro>Libra RP · Playboy Bruce #7763</p>
       <h1 id="heroTitle"><span class="ln"><span>The</span></span><span class="ln"><span>Locker</span></span></h1>
-      <p class="sub" data-intro>My garage and wardrobe, up for sale. Cars, full fits, pets and rare pieces. Pay in cash, or tokens for bound items.</p>
+      <p class="sub" data-intro>My 24/7 store, my garage and my wardrobe, all up for sale. Pay in cash, or tokens for bound items.</p>
       <div class="ctas" data-intro><a class="btn solid magnet" href="#home" id="startBtn">Start shopping</a><a class="btn ghost magnet" href="#business" data-tablink="business">See the 24/7 store</a></div>
     </div>
     <div class="scroll-cue" id="scrollCue" aria-hidden="true"><span></span>Scroll</div>
@@ -247,8 +263,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="items.js?v=20261202192346"></script>
-<script src="app.js?v=20261202192346"></script>
-<script src="motion.js?v=20261202192346"></script>
+<script src="items.js?v=20261202193607"></script>
+<script src="app.js?v=20261202193607"></script>
+<script src="music.js?v=20261202193607" defer></script>
+<script src="motion.js?v=20261202193607"></script>
 </body>
 </html>

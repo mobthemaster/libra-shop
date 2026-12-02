@@ -296,7 +296,7 @@
     document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
     document.querySelectorAll("[data-tablink]").forEach(l => l.classList.toggle("on", l.dataset.tablink === name));
     movePill();
-    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    if (!(opts && opts.initial)) { try { history.replaceState(null, "", isHome ? location.pathname + location.search : "#" + name); } catch (e) {} }
     if (window.__onTab) window.__onTab(name, Object.assign({ changed }, opts || {}));
     else if (opts && opts.scroll) (isHome ? $("home") : $("tabsWrap")).scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 v=$(date +%Y%m%d%H%M%S)
-sed -i -E "s/(style\.css|items\.js|app\.js|motion\.js)\?v=[A-Za-z0-9]+/\1?v=$v/g" index.html
+sed -i -E "s/(style\.css|items\.js|app\.js|motion\.js|music\.js)\?v=[A-Za-z0-9]+/\1?v=$v/g" index.html
 git add -A
 git commit -qm "${1:-Update shop}"
 git push -q origin main

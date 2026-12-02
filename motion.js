@@ -9,6 +9,7 @@
 
   if (calm || !window.gsap || !window.ScrollTrigger) {
     root.classList.add("static");
+    const ld = document.getElementById("loader"); if (ld) ld.remove();
     document.querySelectorAll("[data-scroll]").forEach(a => a.addEventListener("click", e => { const t = document.querySelector(a.getAttribute("href")); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: calm ? "auto" : "smooth" }); } }));
     return;
   }
@@ -40,12 +41,25 @@
 
   const ease = "expo.out";
 
+  // loader: name rises, counter runs to 100, curtain lifts
+  const loader = document.getElementById("loader");
+  const pre = gsap.timeline({ defaults: { ease } });
+  if (loader) {
+    const cnt = { v: 0 };
+    pre.from(".ld-word span", { yPercent: 120, rotate: 6, duration: 1, stagger: 0.12 })
+      .to(cnt, { v: 100, duration: 1.1, ease: "power2.inOut", onUpdate: () => document.getElementById("ldCount").textContent = Math.round(cnt.v) }, 0.1)
+      .to("#ldBar", { scaleX: 1, duration: 1.1, ease: "power2.inOut" }, 0.1)
+      .to(".ld-word, .ld-foot", { yPercent: -40, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, 1.25)
+      .to(loader, { clipPath: "inset(0% 0% 100% 0%)", duration: 1, ease: "expo.inOut" }, 1.45)
+      .add(() => loader.remove());
+  }
+
   // intro
-  const intro = gsap.timeline({ defaults: { ease } });
+  const intro = gsap.timeline({ defaults: { ease }, delay: loader ? 1.75 : 0 });
   intro.from("#heroMedia", { scale: 1.18, filter: "brightness(0.2)", duration: 2.2 }, 0)
     .from("#heroTitle .ln > span", { yPercent: 115, rotate: 4, duration: 1.5, stagger: 0.12 }, 0.25)
     .from("[data-intro]", { y: 28, autoAlpha: 0, duration: 1.2, stagger: 0.1 }, 0.55)
-    .from(nav, { yPercent: -100, autoAlpha: 0, duration: 1.2 }, 0.4)
+    .from(nav.querySelector(".wrap"), { yPercent: -100, autoAlpha: 0, duration: 1.2 }, 0.4)
     .from("#scrollCue", { autoAlpha: 0, y: 12, duration: 1 }, 1.1);
 
   // 3D photo scenes (24/7 store, featured pieces): unfold as you scroll, then follow the mouse
@@ -130,8 +144,16 @@
   // how-to numbers and outro
   gsap.from(".outro h2", { scale: 0.86, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".outro", start: "top 95%", end: "top 45%", scrub: 0.6 } });
 
+  // soft light that follows the cursor
+  if (fine) {
+    const glow = document.createElement("div"); glow.className = "cursor-glow"; document.body.append(glow);
+    const gx = gsap.quickTo(glow, "x", { duration: 0.8, ease: "power3" }), gy = gsap.quickTo(glow, "y", { duration: 0.8, ease: "power3" });
+    addEventListener("pointermove", e => { gx(e.clientX); gy(e.clientY); glow.classList.add("on"); }, { passive: true });
+    document.addEventListener("pointerleave", () => glow.classList.remove("on"));
+  }
+
   // magnetic buttons
-  if (fine) document.querySelectorAll(".magnet, .bag").forEach(b => {
+  if (fine) document.querySelectorAll(".magnet, .bag, .music-btn").forEach(b => {
     const x = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3" }), y = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3" });
     b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.35); });
     b.addEventListener("pointerleave", () => { gsap.to(b, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" }); });
