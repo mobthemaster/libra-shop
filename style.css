@@ -229,7 +229,7 @@ body { overflow-x: clip; }
 .hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; align-items: flex-end; isolation: isolate; }
 .hero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; will-change: clip-path; transform-origin: 50% 50%; }
 .hero-media video, .hero-media .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,14,.55) 0%, rgba(11,11,14,0) 32%, rgba(11,11,14,.25) 58%, rgba(11,11,14,.92) 100%), radial-gradient(120% 80% at 0% 100%, rgba(11,11,14,.8), transparent 60%); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,14,.5) 0%, rgba(11,11,14,0) 26%, rgba(11,11,14,0) 52%, rgba(11,11,14,.9) 100%), radial-gradient(90% 70% at 0% 100%, rgba(11,11,14,.75), transparent 62%); }
 .hero-copy { width: 100%; padding-block: 140px clamp(56px, 10vh, 110px); }
 h1 { display: flex; flex-direction: column; }
 h1 .ln { display: block; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
