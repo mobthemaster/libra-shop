@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261202191140">
+<link rel="stylesheet" href="style.css?v=20261202191518">
 </head>
 <body>
 
@@ -32,16 +32,47 @@
       <p class="kicker" data-intro>Libra RP · Playboy Bruce #7763</p>
       <h1 id="heroTitle"><span class="ln"><span>The</span></span><span class="ln"><span>Locker</span></span></h1>
       <p class="sub" data-intro>My garage and wardrobe, up for sale. Cars, full fits, pets and rare pieces. Pay in cash, or tokens for bound items.</p>
-      <div class="ctas" data-intro><a class="btn solid magnet" href="#business" data-tablink="business">See the 24/7 store</a><a class="btn ghost magnet" href="#clothing" data-tablink="clothing">Shop clothing</a></div>
+      <div class="ctas" data-intro><a class="btn solid magnet" href="#home" id="startBtn">Start shopping</a><a class="btn ghost magnet" href="#business" data-tablink="business">See the 24/7 store</a></div>
     </div>
     <div class="scroll-cue" id="scrollCue" aria-hidden="true"><span></span>Scroll</div>
   </div>
 </header>
 
 <main>
+  <section class="home" id="home" aria-label="Pick a category">
+    <div class="wrap home-head reveal">
+      <p class="kicker">Pick a category</p>
+      <h2>What are you after?</h2>
+      <p>Tap one to start. You can switch any time from the bar at the top.</p>
+    </div>
+    <div class="wrap cats" id="cats">
+      <button class="cat" type="button" data-go="business" style="--c1:#ff4d5e;--c2:#5b8cff">
+        <span class="cat-media"><img src="media/store-front.webp" alt=""></span>
+        <span class="cat-shine" aria-hidden="true"></span>
+        <span class="cat-body"><span class="cat-tag">For sale</span><span class="cat-title">Business</span><span class="cat-stat" data-stat="business"></span><span class="cat-go">Explore <i>→</i></span></span>
+      </button>
+      <button class="cat" type="button" data-go="garage" style="--c1:#c7b8ff;--c2:#7fe0b5">
+        <span class="cat-media"><img src="media/gt-front.webp" alt=""></span>
+        <span class="cat-shine" aria-hidden="true"></span>
+        <span class="cat-body"><span class="cat-tag">Cars</span><span class="cat-title">Garage</span><span class="cat-stat" data-stat="garage"></span><span class="cat-go">Explore <i>→</i></span></span>
+      </button>
+      <button class="cat" type="button" data-go="clothing" style="--c1:#ff8fd8;--c2:#c7b8ff">
+        <span class="cat-media"><video muted loop playsinline preload="metadata" poster="media/look-track.jpg" src="media/look-track.mp4"></video></span>
+        <span class="cat-shine" aria-hidden="true"></span>
+        <span class="cat-body"><span class="cat-tag">Drip</span><span class="cat-title">Clothing</span><span class="cat-stat" data-stat="clothing"></span><span class="cat-go">Explore <i>→</i></span></span>
+      </button>
+      <button class="cat cat-buy" type="button" data-go="buying" style="--c1:#7fe0b5;--c2:#c7b8ff">
+        <span class="cat-media"><svg viewBox="0 0 200 160" aria-hidden="true"><path d="M20 78 L100 18 L180 78" fill="none" stroke="#7fe0b5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 70 V140 H160 V70" fill="none" stroke="#c7b8ff" stroke-width="6" stroke-linejoin="round"/><rect x="86" y="96" width="28" height="44" rx="3" fill="none" stroke="#7fe0b5" stroke-width="5"/></svg></span>
+        <span class="cat-shine" aria-hidden="true"></span>
+        <span class="cat-body"><span class="cat-tag">I'm buying</span><span class="cat-title">Buying</span><span class="cat-stat" data-stat="buying">Sell me a house or trade with me</span><span class="cat-go">Explore <i>→</i></span></span>
+      </button>
+    </div>
+  </section>
+
   <div class="tabs-wrap" id="tabsWrap">
     <div class="tabs" role="tablist" aria-label="Shop sections">
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+      <button class="tab-home" id="tabHome" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="tab" role="tab" data-tab="clothing" id="tab-clothing" aria-controls="view-clothing">Clothing</button>
       <button class="tab" role="tab" data-tab="garage" id="tab-garage" aria-controls="view-garage">Garage</button>
       <button class="tab" role="tab" data-tab="business" id="tab-business" aria-controls="view-business">Business</button>
@@ -126,7 +157,7 @@
         <h3>Sell me your house</h3>
         <div class="row2">
           <label for="hName">Your in-game name<input id="hName" name="name" required placeholder="John Smith"></label>
-          <label for="hContact">Discord or phone<input id="hContact" name="contact" required placeholder="discord name or (100) 000-0000"></label>
+          <label for="hContact">Discord or phone<input id="hContact" name="contact" required placeholder="discord name or 100 000-0000"></label>
         </div>
         <div class="row2">
           <label for="hWhere">Where is it<input id="hWhere" name="where" required placeholder="e.g. Vinewood Hills, Rockford"></label>
@@ -144,7 +175,7 @@
       <form class="msgform reveal" id="tradeForm" autocomplete="on">
         <div class="row2">
           <label for="tName">Your in-game name<input id="tName" name="name" required placeholder="John Smith"></label>
-          <label for="tContact">Discord or phone<input id="tContact" name="contact" required placeholder="discord name or (100) 000-0000"></label>
+          <label for="tContact">Discord or phone<input id="tContact" name="contact" required placeholder="discord name or 100 000-0000"></label>
         </div>
         <div class="row2">
           <label for="tItem">Your item<input id="tItem" name="item" required placeholder="e.g. Pegassi Zentorno, Gucci mask"></label>
@@ -176,7 +207,7 @@
   </section>
 </main>
 
-<footer><div class="wrap"><span>Bruce's Locker · Libra RP · in-game trades only</span><span>Discord mobthemaster · Phone (100) 000-0077</span><button class="motion-toggle" id="motionToggle" type="button">Turn animations off</button></div></footer>
+<footer><div class="wrap"><span>Bruce's Locker · Libra RP · in-game trades only</span><span>Discord modthemaster · Phone 100 000-0077</span><button class="motion-toggle" id="motionToggle" type="button">Turn animations off</button></div></footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Your basket" data-lenis-prevent>
@@ -192,7 +223,7 @@
       <label for="offer">Total offer<input id="offer" name="offer" required placeholder="$250,000"></label>
       <label for="payWith">Pay with<select id="payWith" name="pay"><option>Cash</option><option>Tokens</option><option>Cash + tokens</option></select></label>
     </div>
-    <label for="buyerContact">Your Discord or phone<input id="buyerContact" name="contact" placeholder="discord name or (100) 000-0000"></label>
+    <label for="buyerContact">Your Discord or phone<input id="buyerContact" name="contact" placeholder="discord name or 100 000-0000"></label>
     <label for="note">Note (optional)<textarea id="note" name="note" rows="2" placeholder="When you can meet, bundle deals"></textarea></label>
     <button class="go" id="makeOrder" type="submit" disabled>Create order</button>
   </form>
@@ -201,8 +232,8 @@
     <button class="go" id="copyOrder" type="button">Copy order</button>
   </div>
   <div class="contact">
-    <div><span>Discord</span><strong id="discord">mobthemaster</strong><button class="copy" type="button" data-copy="discord">Copy</button></div>
-    <div><span>In-game phone</span><strong id="phone">(100) 000-0077</strong><button class="copy" type="button" data-copy="phone">Copy</button></div>
+    <div><span>Discord</span><strong id="discord">modthemaster</strong><button class="copy" type="button" data-copy="discord">Copy</button></div>
+    <div><span>In-game phone</span><strong id="phone">100 000-0077</strong><button class="copy" type="button" data-copy="phone">Copy</button></div>
   </div>
 </aside>
 
@@ -222,8 +253,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="items.js?v=20261202191140"></script>
-<script src="app.js?v=20261202191140"></script>
-<script src="motion.js?v=20261202191140"></script>
+<script src="items.js?v=20261202191518"></script>
+<script src="app.js?v=20261202191518"></script>
+<script src="motion.js?v=20261202191518"></script>
 </body>
 </html>

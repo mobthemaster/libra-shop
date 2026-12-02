@@ -166,16 +166,25 @@
   // tab switches: re-measure scroll animations, ease the new view in, bring the tab bar to the top
   const tabsWrap = document.getElementById("tabsWrap");
   window.__onTab = (name, o) => {
-    const view = document.querySelector('.view[data-view="' + name + '"]');
+    const view = name === "home" ? document.getElementById("home") : document.querySelector('.view[data-view="' + name + '"]');
     ScrollTrigger.refresh();
     if (o.changed && !o.initial && view) gsap.fromTo(view, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: "expo.out", clearProps: "transform,opacity,visibility" });
     if (o.scroll) {
-      const top = tabsWrap.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8;
+      const anchor = name === "home" ? document.getElementById("home") : tabsWrap;
+      const top = anchor.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8;
       scrollTo(top);
     }
     if (o.initial) return;
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
+  // home cards: rise in, tilt toward the pointer
+  gsap.from(".cat", { y: 90, autoAlpha: 0, rotateX: 14, transformPerspective: 1200, duration: 1.4, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "#cats", start: "top 85%", once: true } });
+  if (fine) document.querySelectorAll(".cat").forEach(c => {
+    const rx = gsap.quickTo(c, "rotationX", { duration: 0.6, ease: "power3" }), ry = gsap.quickTo(c, "rotationY", { duration: 0.6, ease: "power3" });
+    gsap.set(c, { transformPerspective: 1000 });
+    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); rx((0.5 - (e.clientY - r.top) / r.height) * 8); ry(((e.clientX - r.left) / r.width - 0.5) * 8); });
+    c.addEventListener("pointerleave", () => { rx(0); ry(0); });
+  });
   const tabSentinel = document.createElement("div"); tabSentinel.className = "tab-sentinel"; tabsWrap.before(tabSentinel);
   new IntersectionObserver(([e]) => document.documentElement.classList.toggle("tabs-stuck", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(tabSentinel);
 
@@ -185,7 +194,7 @@
   const up = document.createElement("button"); up.className = "to-top"; up.type = "button"; up.setAttribute("aria-label", "Back to the tabs");
   up.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   document.body.append(up);
-  up.onclick = () => scrollTo(document.getElementById("tabsWrap").getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8);
+  up.onclick = () => { const t = document.getElementById("tabsWrap"); const a = t.hidden ? document.getElementById("home") : t; scrollTo(a.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8); };
   ScrollTrigger.create({ start: () => innerHeight * 1.6, end: "max", onToggle: s => up.classList.toggle("on", s.isActive) });
 
   addEventListener("load", () => ScrollTrigger.refresh());

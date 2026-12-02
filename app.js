@@ -4,9 +4,9 @@
   const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
   const all = {};
   const biz = window.SHOP_BUSINESS;
-  if (biz) all[biz.id] = { name: biz.name + " (business)", img: biz.img, price: biz.price, tokens: 0, pay: biz.pay, kind: "Business" };
+  if (biz) all[biz.id] = { name: biz.name + " · Business", img: biz.img, price: biz.price, tokens: 0, pay: biz.pay, kind: "Business" };
   cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, tokens: c.tokens || 0, pay: c.pay, kind: "Car" });
-  looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
+  looks.forEach(l => all[l.id] = { name: l.name + " · Full fit", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
   items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, tokens: i.tokens || 0, pay: i.pay, kind: i.cat });
   const $ = id => document.getElementById(id);
   let calm = false; try { calm = localStorage.getItem("locker-calm") === "1"; } catch (e) {}
@@ -243,15 +243,15 @@
   }
   $("orderForm").addEventListener("submit", e => {
     e.preventDefault(); const f = new FormData(e.target);
-    const line = id => { const p = all[id], o = offers[id]; let s = "- " + p.name; if (hasPrice(p)) s += " | asking " + priceText(p); if (o) s += " | my offer " + offerText(o) + (o.note ? " (" + o.note + ")" : ""); return s; };
+    const line = id => { const p = all[id], o = offers[id]; let s = "- " + p.name; if (hasPrice(p)) s += " | asking " + priceText(p); if (o) s += " | my offer " + offerText(o) + (o.note ? " | " + o.note : ""); return s; };
     const text = ["Bruce's Locker order", "From: " + f.get("name") + (f.get("id") ? " #" + f.get("id") : ""), "Contact: " + (f.get("contact") || "-"), "Wants:",
-      ...basket.map(line), "Total offer: " + f.get("offer") + " (" + f.get("pay") + ")", f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
+      ...basket.map(line), "Total offer: " + f.get("offer") + " | paying in " + f.get("pay"), f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
     $("orderText").value = text; $("out").hidden = false; $("orderText").scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   let tt;
   function toast(msg) { let t = document.querySelector(".toast"); if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1900); }
   async function copy(text, done, field) { try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { if (field) { field.focus(); field.select(); } toast("Select the text and copy it"); } }
-  $("copyOrder").onclick = () => copy($("orderText").value, "Copied! Now DM it to mobthemaster on Discord", $("orderText"));
+  $("copyOrder").onclick = () => copy($("orderText").value, "Copied! Now DM it to modthemaster on Discord", $("orderText"));
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent, "Copied " + $(b.dataset.copy).textContent));
 
   function lockScroll(on) { const l = window.__lenis; if (l) on ? l.stop() : l.start(); document.documentElement.classList.toggle("locked", on); }
@@ -268,11 +268,11 @@
     box.append(el("strong", null, "Last step: DM this to me on Discord"));
     const ol = el("ol");
     const li1 = el("li", null, "Tap Copy above.");
-    const li2 = el("li"); li2.append("Open Discord and DM ", el("b", "user", "mobthemaster"), ".");
+    const li2 = el("li"); li2.append("Open Discord and DM ", el("b", "user", "modthemaster"), ".");
     const li3 = el("li", null, "Paste it and send. I reply fast.");
     ol.append(li1, li2, li3);
     const link = el("a", null, "Open Discord"); link.href = "https://discord.com/app"; link.target = "_blank"; link.rel = "noopener";
-    box.append(ol, link, el("p", "hint", "No Discord? Call me in game on (100) 000-0077."));
+    box.append(ol, link, el("p", "hint", "No Discord? Call me in game on 100 000-0077."));
     return box;
   }
   $("out").append(dmStep());
@@ -287,15 +287,18 @@
   }
   let current = null;
   function setTab(name, opts) {
-    if (!TABS.includes(name)) name = "business";
+    if (!TABS.includes(name)) name = "home";
     const changed = name !== current; current = name;
+    const isHome = name === "home";
+    document.documentElement.classList.toggle("at-home", isHome);
+    $("home").hidden = !isHome; $("tabsWrap").hidden = isHome;
     document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
     document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
     document.querySelectorAll("[data-tablink]").forEach(l => l.classList.toggle("on", l.dataset.tablink === name));
     movePill();
     try { history.replaceState(null, "", "#" + name); } catch (e) {}
     if (window.__onTab) window.__onTab(name, Object.assign({ changed }, opts || {}));
-    else if (opts && opts.scroll) $("tabsWrap").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    else if (opts && opts.scroll) (isHome ? $("home") : $("tabsWrap")).scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   }
   window.__setTab = setTab;
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab, { scroll: true })));
@@ -318,13 +321,25 @@
   });
 
   const fromHash = (location.hash || "").slice(1);
-  setTab(TABS.includes(fromHash) ? fromHash : "business", { initial: true });
+  // home: category cards
+  const stat = { business: biz ? biz.name + " · " + priceText(all[biz.id]) : "", garage: cars.length + " cars from " + priceText(all[cars.slice().sort((x, y) => x.price - y.price)[0].id]),
+    clothing: items.filter(i => !i.sold).length + " pieces and " + looks.length + " full fits" };
+  document.querySelectorAll("[data-stat]").forEach(s => { if (stat[s.dataset.stat]) s.textContent = stat[s.dataset.stat]; });
+  document.querySelectorAll(".cat").forEach(c => {
+    c.addEventListener("click", () => setTab(c.dataset.go, { scroll: true }));
+    const v = c.querySelector("video");
+    if (v) { c.addEventListener("pointerenter", () => v.play().catch(() => {})); c.addEventListener("pointerleave", () => v.pause()); if (!matchMedia("(hover: hover)").matches) { v.autoplay = true; v.play().catch(() => {}); } }
+    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) / r.width * 100 + "%"); c.style.setProperty("--my", (e.clientY - r.top) / r.height * 100 + "%"); });
+  });
+  $("tabHome").onclick = () => setTab("home", { scroll: true });
+  $("startBtn").addEventListener("click", e => { e.preventDefault(); setTab("home", { scroll: true }); });
+  setTab(TABS.includes(fromHash) ? fromHash : "home", { initial: true });
 
   // message forms (sell me a house, trade)
   function wireMsg(form, build) {
     const out = form.querySelector(".msgout"), ta = out.querySelector("textarea");
     form.addEventListener("submit", e => { e.preventDefault(); ta.value = build(new FormData(form)); out.hidden = false; ta.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
-    out.querySelector(".copy-msg").onclick = () => copy(ta.value, "Copied! Now DM it to mobthemaster on Discord", ta);
+    out.querySelector(".copy-msg").onclick = () => copy(ta.value, "Copied! Now DM it to modthemaster on Discord", ta);
   }
   wireMsg($("houseForm"), f => ["House for Bruce", "From: " + f.get("name"), "Contact: " + f.get("contact"), "Where: " + f.get("where"), "Price: " + f.get("price"),
     f.get("what") ? "Has: " + f.get("what") : "", f.get("swap") ? "Open to a swap from your locker" : ""].filter(Boolean).join("\n"));
@@ -341,8 +356,8 @@
     picked.forEach(id => { const c = el("button", "pick-chip"); c.type = "button"; c.append(el("span", null, all[id].name), el("b", null, "×")); c.setAttribute("aria-label", "Remove " + all[id].name); c.onclick = () => { picked.splice(picked.indexOf(id), 1); renderPicked(); }; box.append(c); });
   }
   pick.addEventListener("change", () => { const id = pick.value; if (id && !picked.includes(id)) { picked.push(id); renderPicked(); } pick.value = ""; });
-  wireMsg($("tradeForm"), f => ["Trade offer for Bruce's Locker", "From: " + f.get("name"), "Contact: " + f.get("contact"), "My item: " + f.get("item") + " (worth " + f.get("worth") + ")",
-    "I want: " + (picked.length ? picked.map(id => all[id].name + (hasPrice(all[id]) ? " (" + priceText(all[id]) + ")" : "")).join(", ") : "make me an offer"),
+  wireMsg($("tradeForm"), f => ["Trade offer for Bruce's Locker", "From: " + f.get("name"), "Contact: " + f.get("contact"), "My item: " + f.get("item") + ", worth " + f.get("worth"),
+    "I want: " + (picked.length ? picked.map(id => all[id].name + (hasPrice(all[id]) ? " at " + priceText(all[id]) : "")).join(", ") : "make me an offer"),
     f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n"));
 
   renderChips(); renderGrid(false); renderBasket();
