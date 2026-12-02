@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=d7a62dat">
 </head>
 <body>
 
 <nav class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="#top" data-scroll>Bruce's Locker</a>
-    <div class="links"><a href="#store" data-scroll>Store</a><a href="#garage" data-scroll>Garage</a><a href="#featured-block" data-scroll>Featured</a><a href="#fits" data-scroll>Fits</a><a href="#wardrobe" data-scroll>Wardrobe</a><a href="#how" data-scroll>How to buy</a></div>
+    <div class="links"><a href="#clothing" data-tablink="clothing">Clothing</a><a href="#garage" data-tablink="garage">Garage</a><a href="#business" data-tablink="business">Business</a><a href="#buying" data-tablink="buying">Buying</a></div>
     <button class="bag" id="openBag" type="button">Basket <b id="count">0</b></button>
   </div>
 </nav>
@@ -31,70 +31,134 @@
       <p class="kicker" data-intro>Libra RP · Playboy Bruce #7763</p>
       <h1 id="heroTitle"><span class="ln"><span>The</span></span><span class="ln"><span>Locker</span></span></h1>
       <p class="sub" data-intro>My garage and wardrobe, up for sale. Cars, full fits, pets and rare pieces. Pay in cash, or tokens for bound items.</p>
-      <div class="ctas" data-intro><a class="btn solid magnet" href="#garage" data-scroll>See the cars</a><a class="btn ghost magnet" href="#wardrobe" data-scroll>Shop the wardrobe</a></div>
+      <div class="ctas" data-intro><a class="btn solid magnet" href="#business" data-tablink="business">See the 24/7 store</a><a class="btn ghost magnet" href="#clothing" data-tablink="clothing">Shop clothing</a></div>
     </div>
     <div class="scroll-cue" id="scrollCue" aria-hidden="true"><span></span>Scroll</div>
   </div>
 </header>
 
 <main>
-  <section class="estate" id="store" aria-label="Business for sale">
-    <div class="estate-pin">
-      <div class="estate-glow" aria-hidden="true"></div>
-      <div class="estate-stage">
-        <div class="estate-tilt" id="estateTilt">
-          <div class="estate-scene" id="estateScene">
-            <div class="e-card e-main"><img src="media/store-front.webp" alt="24/7 East Vinewood storefront at night"></div>
-            <div class="e-card e-sat e-a"><div class="bob"><img src="media/store-beer.webp" alt="Cold beer wall and ATM"></div></div>
-            <div class="e-card e-sat e-b"><div class="bob"><img src="media/store-counter.webp" alt="Checkout counter"></div></div>
-            <div class="e-card e-sat e-c"><div class="bob"><img src="media/store-sign.webp" alt="LTD Gasoline sign"></div></div>
-            <div class="e-card e-sat e-d"><div class="bob"><img src="media/store-aisle.webp" alt="Soft drinks aisle"></div></div>
+  <div class="tabs-wrap" id="tabsWrap">
+    <div class="tabs" role="tablist" aria-label="Shop sections">
+      <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+      <button class="tab" role="tab" data-tab="clothing" id="tab-clothing" aria-controls="view-clothing">Clothing</button>
+      <button class="tab" role="tab" data-tab="garage" id="tab-garage" aria-controls="view-garage">Garage</button>
+      <button class="tab" role="tab" data-tab="business" id="tab-business" aria-controls="view-business">Business</button>
+      <button class="tab" role="tab" data-tab="buying" id="tab-buying" aria-controls="view-buying">Buying</button>
+      <button class="tab-bag" id="tabBag" type="button" aria-label="Open basket"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b id="tabCount">0</b></button>
+    </div>
+  </div>
+
+  <div class="view" data-view="business" id="view-business" role="tabpanel" aria-labelledby="tab-business">
+    <section class="estate" id="store" aria-label="Business for sale">
+      <div class="estate-pin">
+        <div class="estate-glow" aria-hidden="true"></div>
+        <div class="estate-stage">
+          <div class="estate-tilt" id="estateTilt">
+            <div class="estate-scene" id="estateScene">
+              <div class="e-card e-main"><img src="media/store-front.webp" alt="24/7 East Vinewood storefront at night"></div>
+              <div class="e-card e-sat e-a"><div class="bob"><img src="media/store-beer.webp" alt="Cold beer wall and ATM"></div></div>
+              <div class="e-card e-sat e-b"><div class="bob"><img src="media/store-counter.webp" alt="Checkout counter"></div></div>
+              <div class="e-card e-sat e-c"><div class="bob"><img src="media/store-sign.webp" alt="LTD Gasoline sign"></div></div>
+              <div class="e-card e-sat e-d"><div class="bob"><img src="media/store-aisle.webp" alt="Soft drinks aisle"></div></div>
+            </div>
           </div>
         </div>
+        <div class="wrap estate-copy" id="estateCopy">
+          <p class="e-flag"><span></span>For sale · Business #74</p>
+          <h2 class="e-title">24/7<br>East Vinewood</h2>
+          <p class="e-sub">LTD Gasoline building on Mirror Park Blvd. Stocked and running.</p>
+          <p class="e-price" data-count="20000000">$20,000,000</p>
+          <p class="e-offer">Open to offers</p>
+          <div class="btns" id="storeBtns"></div>
+        </div>
       </div>
-      <div class="wrap estate-copy" id="estateCopy">
-        <p class="e-flag"><span></span>For sale · Business #74</p>
-        <h2 class="e-title">24/7<br>East Vinewood</h2>
-        <p class="e-sub">LTD Gasoline building on Mirror Park Blvd. Stocked and running.</p>
-        <p class="e-price" data-count="20000000">$20,000,000</p>
-        <p class="e-offer">Open to offers</p>
-        <div class="btns" id="storeBtns"></div>
+    </section>
+  </div>
+  <div class="view" data-view="garage" id="view-garage" role="tabpanel" aria-labelledby="tab-garage">
+    <section id="garage" class="garage-block">
+      <div class="wrap head reveal"><h2>Garage<span class="count" id="carCount"></span></h2><p>Scroll through each car. Buy at asking or tap Negotiate.</p></div>
+      <div id="cars"></div>
+    </section>
+  </div>
+  <div class="view" data-view="clothing" id="view-clothing" role="tabpanel" aria-labelledby="tab-clothing">
+    <section class="ticker" aria-label="Top pieces"><div class="ticker-track" id="tickerTrack"></div></section>
+    <section class="block wrap" id="featured-block">
+      <div class="head reveal"><h2>Featured</h2><p>The best pieces in the locker. Buy at asking or send me an offer.</p></div>
+      <div class="featured" id="featured"></div>
+    </section>
+    <section class="fits-block" id="fits">
+      <div class="fits-pin">
+        <div class="wrap head reveal"><h2>Full fits<span class="count" id="fitCount"></span></h2><p>Buy the whole look in one go, or pick single pieces below.</p></div>
+        <div class="strip-wrap"><div class="strip" id="looks"></div></div>
       </div>
-    </div>
-  </section>
+    </section>
+    <section class="block wrap" id="wardrobe">
+      <div class="head reveal"><h2>Wardrobe<span class="count" id="itemCount"></span></h2><p>Masks, pets, wings, drip and accessories.</p></div>
+      <div class="toolbar reveal">
+        <input class="search" id="search" type="search" placeholder="Search, like mask or pet" aria-label="Search the wardrobe">
+        <label class="sortbox" for="sort"><span>Sort</span><select id="sort"><option value="featured">Featured first</option><option value="high">Price: high to low</option><option value="low">Price: low to high</option></select></label>
+        <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+  <div class="view" data-view="buying" id="view-buying" role="tabpanel" aria-labelledby="tab-buying">
+    <section class="block wrap wanted">
+      <div class="wanted-card reveal">
+        <div class="wanted-art" aria-hidden="true">
+          <svg viewBox="0 0 200 160" class="house"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7b8ff"/><stop offset="1" stop-color="#7fe0b5"/></linearGradient></defs>
+            <path d="M20 78 L100 18 L180 78" fill="none" stroke="url(#hg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M40 70 V140 H160 V70" fill="none" stroke="url(#hg)" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="86" y="96" width="28" height="44" rx="3" fill="none" stroke="url(#hg)" stroke-width="5"/>
+            <rect x="54" y="88" width="22" height="20" rx="3" fill="url(#hg)" opacity=".55"/>
+            <rect x="124" y="88" width="22" height="20" rx="3" fill="url(#hg)" opacity=".55"/>
+          </svg>
+        </div>
+        <div class="wanted-copy">
+          <p class="e-flag"><span class="g"></span>Buying</p>
+          <h2>Looking for a nice house</h2>
+          <p>Got a house on Libra you want to sell? Tell me where it is, what it has and your price. I pay cash, tokens, or a swap from my locker.</p>
+        </div>
+      </div>
+      <form class="msgform reveal" id="houseForm" autocomplete="on">
+        <h3>Sell me your house</h3>
+        <div class="row2">
+          <label for="hName">Your in-game name<input id="hName" name="name" required placeholder="John Smith"></label>
+          <label for="hContact">Discord or phone<input id="hContact" name="contact" required placeholder="discord name or (100) 000-0000"></label>
+        </div>
+        <div class="row2">
+          <label for="hWhere">Where is it<input id="hWhere" name="where" required placeholder="e.g. Vinewood Hills, Rockford"></label>
+          <label for="hPrice">Your price<input id="hPrice" name="price" required placeholder="e.g. $15,000,000"></label>
+        </div>
+        <label for="hWhat">What it has (optional)<textarea id="hWhat" name="what" rows="2" placeholder="Garage size, pool, storage, interior"></textarea></label>
+        <label class="check"><input type="checkbox" name="swap" id="hSwap"> Open to swapping for something from my locker</label>
+        <button class="go" type="submit">Create message</button>
+        <div class="msgout" hidden><textarea readonly aria-label="Your message"></textarea><button class="go copy-msg" type="button">Copy message</button></div>
+      </form>
+    </section>
 
-  <section class="statement wrap" aria-label="About the locker">
-    <p id="statement">One business. Two cars. Sixty-one pieces. Masks that glow, pets on your shoulder, and the drip people stop you for. All of it is up for grabs.</p>
-  </section>
-
-  <section class="ticker" aria-label="Top pieces"><div class="ticker-track" id="tickerTrack"></div></section>
-
-  <section id="garage" class="garage-block">
-    <div class="wrap head reveal"><h2>Garage<span class="count" id="carCount"></span></h2><p>Scroll through each car. Buy at asking or tap Negotiate.</p></div>
-    <div id="cars"></div>
-  </section>
-
-  <section class="block wrap" id="featured-block">
-    <div class="head reveal"><h2>Featured</h2><p>The best pieces in the locker. Buy at asking or send me an offer.</p></div>
-    <div class="featured" id="featured"></div>
-  </section>
-
-  <section class="fits-block" id="fits">
-    <div class="fits-pin">
-      <div class="wrap head reveal"><h2>Full fits<span class="count" id="fitCount"></span></h2><p>Buy the whole look in one go, or pick single pieces below.</p></div>
-      <div class="strip-wrap"><div class="strip" id="looks"></div></div>
-    </div>
-  </section>
-
-  <section class="block wrap" id="wardrobe">
-    <div class="head reveal"><h2>Wardrobe<span class="count" id="itemCount"></span></h2><p>Masks, pets, wings, drip and accessories.</p></div>
-    <div class="toolbar reveal">
-      <input class="search" id="search" type="search" placeholder="Search, like mask or pet" aria-label="Search the wardrobe">
-      <label class="sortbox" for="sort"><span>Sort</span><select id="sort"><option value="featured">Featured first</option><option value="high">Price: high to low</option><option value="low">Price: low to high</option></select></label>
-      <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
-    </div>
-    <div class="grid" id="grid"></div>
-  </section>
+    <section class="block wrap trade">
+      <div class="head reveal"><h2>Trade with me</h2><p>Got something to swap? Tell me what it is, what it's worth, and what you want from my locker.</p></div>
+      <form class="msgform reveal" id="tradeForm" autocomplete="on">
+        <div class="row2">
+          <label for="tName">Your in-game name<input id="tName" name="name" required placeholder="John Smith"></label>
+          <label for="tContact">Discord or phone<input id="tContact" name="contact" required placeholder="discord name or (100) 000-0000"></label>
+        </div>
+        <div class="row2">
+          <label for="tItem">Your item<input id="tItem" name="item" required placeholder="e.g. Pegassi Zentorno, Gucci mask"></label>
+          <label for="tWorth">What it's worth<input id="tWorth" name="worth" required placeholder="e.g. $2,000,000 or 30 tokens"></label>
+        </div>
+        <label for="tPick">What you want from my locker
+          <select id="tPick"><option value="">Pick something…</option></select>
+        </label>
+        <div class="picked" id="tPicked" aria-live="polite"></div>
+        <label for="tNote">Anything else (optional)<textarea id="tNote" name="note" rows="2" placeholder="e.g. I'll add $500k on top"></textarea></label>
+        <button class="go" type="submit">Create trade message</button>
+        <div class="msgout" hidden><textarea readonly aria-label="Your trade message"></textarea><button class="go copy-msg" type="button">Copy message</button></div>
+      </form>
+    </section>
+  </div>
 
   <section class="block wrap" id="how">
     <div class="head reveal"><h2>How to buy</h2></div>
@@ -157,8 +221,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="items.js"></script>
-<script src="app.js"></script>
-<script src="motion.js"></script>
+<script src="items.js?v=d7a62dat"></script>
+<script src="app.js?v=d7a62dat"></script>
+<script src="motion.js?v=d7a62dat"></script>
 </body>
 </html>

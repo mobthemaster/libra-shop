@@ -150,7 +150,7 @@
     if (calm || !src) return;
     const card = src.closest(".item, .feat, .fit, .showcase, .estate");
     const pic = card && card.querySelector(".pic img, .art > img, video, .frame.on, .e-main img");
-    const bag = $("openBag");
+    const bag = document.getElementById("nav").classList.contains("tuck") || $("openBag").getBoundingClientRect().bottom < 0 ? $("tabBag") : $("openBag");
     if (!pic) { bump(); return; }
     const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();
     const ghost = el("img", "flyer"); ghost.src = pic.tagName === "VIDEO" ? pic.poster : pic.currentSrc || pic.src;
@@ -164,7 +164,7 @@
       { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: .4, borderRadius: "50%" }
     ], { duration: 820, easing: "cubic-bezier(.6,0,.3,1)" }).onfinish = () => { ghost.remove(); bump(); };
   }
-  function bump() { if (!calm) $("openBag").animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" }); }
+  function bump() { if (!calm) [$("openBag"), $("tabBag")].forEach(b => b && b.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" })); }
 
   // negotiate
   let dealId = null;
@@ -239,7 +239,7 @@
     const tt = totals();
     const sum = [tt.cash ? money(tt.cash) : "", tt.tokens ? tt.tokens + " tokens" : ""].filter(Boolean).join(" + ");
     $("offer").value = basket.length ? (sum ? sum + (tt.open ? " + offer on the rest" : "") : "") : "";
-    $("emptyHint").hidden = basket.length > 0; $("count").textContent = basket.length; $("makeOrder").disabled = !basket.length; $("out").hidden = true;
+    $("emptyHint").hidden = basket.length > 0; $("count").textContent = basket.length; if ($("tabCount")) $("tabCount").textContent = basket.length; $("makeOrder").disabled = !basket.length; $("out").hidden = true;
   }
   $("orderForm").addEventListener("submit", e => {
     e.preventDefault(); const f = new FormData(e.target);
@@ -256,11 +256,68 @@
 
   function lockScroll(on) { const l = window.__lenis; if (l) on ? l.stop() : l.start(); document.documentElement.classList.toggle("locked", on); }
   const open = on => { if ($("drawer").classList.contains("on") === on) return; $("drawer").classList.toggle("on", on); $("scrim").classList.toggle("on", on); lockScroll(on); };
-  $("openBag").onclick = () => open(true); $("outroBag").onclick = () => open(true); $("closeBag").onclick = () => open(false); $("scrim").onclick = () => open(false);
+  $("openBag").onclick = () => open(true); if ($("tabBag")) $("tabBag").onclick = () => open(true); $("outroBag").onclick = () => open(true); $("closeBag").onclick = () => open(false); $("scrim").onclick = () => open(false);
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDeal(); open(false); } });
 
   const mt = $("motionToggle");
   if (mt) { mt.textContent = calm ? "Turn animations on" : "Turn animations off"; mt.onclick = () => { try { localStorage.setItem("locker-calm", calm ? "0" : "1"); } catch (e) {} location.reload(); }; }
+
+  // tabs: Clothing / Garage / Business / Buying
+  const TABS = ["clothing", "garage", "business", "buying"];
+  const pill = $("tabPill");
+  function movePill() {
+    const on = document.querySelector('.tab[aria-selected="true"]'); if (!on || !pill) return;
+    pill.style.width = on.offsetWidth + "px"; pill.style.transform = "translateX(" + on.offsetLeft + "px)";
+  }
+  let current = null;
+  function setTab(name, opts) {
+    if (!TABS.includes(name)) name = "business";
+    const changed = name !== current; current = name;
+    document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
+    document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === name; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll("[data-tablink]").forEach(l => l.classList.toggle("on", l.dataset.tablink === name));
+    movePill();
+    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    if (window.__onTab) window.__onTab(name, Object.assign({ changed }, opts || {}));
+    else if (opts && opts.scroll) $("tabsWrap").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  }
+  window.__setTab = setTab;
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab, { scroll: true })));
+  $("tabsWrap").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const i = TABS.indexOf(current) + (e.key === "ArrowRight" ? 1 : -1);
+    const n = TABS[(i + TABS.length) % TABS.length]; setTab(n, { scroll: false }); $("tab-" + n).focus();
+  });
+  document.querySelectorAll("[data-tablink]").forEach(l => l.addEventListener("click", e => { e.preventDefault(); setTab(l.dataset.tablink, { scroll: true }); }));
+  addEventListener("resize", movePill);
+  if (document.fonts) document.fonts.ready.then(movePill);
+  const fromHash = (location.hash || "").slice(1);
+  setTab(TABS.includes(fromHash) ? fromHash : "business", { initial: true });
+
+  // message forms (sell me a house, trade)
+  function wireMsg(form, build) {
+    const out = form.querySelector(".msgout"), ta = out.querySelector("textarea");
+    form.addEventListener("submit", e => { e.preventDefault(); ta.value = build(new FormData(form)); out.hidden = false; ta.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+    out.querySelector(".copy-msg").onclick = () => copy(ta.value, "Copied. Send it to mobthemaster on Discord", ta);
+  }
+  wireMsg($("houseForm"), f => ["House for Bruce", "From: " + f.get("name"), "Contact: " + f.get("contact"), "Where: " + f.get("where"), "Price: " + f.get("price"),
+    f.get("what") ? "Has: " + f.get("what") : "", f.get("swap") ? "Open to a swap from your locker" : ""].filter(Boolean).join("\n"));
+
+  const pick = $("tPick"), picked = [];
+  const groups = [["Business", biz ? [biz] : []], ["Cars", cars], ["Full fits", looks.map(l => ({ id: l.id }))], ["Clothing and items", items.filter(i => !i.sold)]];
+  groups.forEach(([label, list]) => {
+    if (!list.length) return; const g = document.createElement("optgroup"); g.label = label;
+    list.forEach(x => { const o = document.createElement("option"); o.value = x.id; o.textContent = all[x.id].name + (hasPrice(all[x.id]) ? " · " + priceText(all[x.id]) : ""); g.append(o); });
+    pick.append(g);
+  });
+  function renderPicked() {
+    const box = $("tPicked"); box.textContent = "";
+    picked.forEach(id => { const c = el("button", "pick-chip"); c.type = "button"; c.append(el("span", null, all[id].name), el("b", null, "×")); c.setAttribute("aria-label", "Remove " + all[id].name); c.onclick = () => { picked.splice(picked.indexOf(id), 1); renderPicked(); }; box.append(c); });
+  }
+  pick.addEventListener("change", () => { const id = pick.value; if (id && !picked.includes(id)) { picked.push(id); renderPicked(); } pick.value = ""; });
+  wireMsg($("tradeForm"), f => ["Trade offer for Bruce's Locker", "From: " + f.get("name"), "Contact: " + f.get("contact"), "My item: " + f.get("item") + " (worth " + f.get("worth") + ")",
+    "I want: " + (picked.length ? picked.map(id => all[id].name + (hasPrice(all[id]) ? " (" + priceText(all[id]) + ")" : "")).join(", ") : "make me an offer"),
+    f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n"));
 
   renderChips(); renderGrid(false); renderBasket();
 })();

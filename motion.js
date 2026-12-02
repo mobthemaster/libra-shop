@@ -27,8 +27,8 @@
     let last = 0;
     lenis.on("scroll", ({ scroll }) => {
       navState(scroll);
-      nav.classList.toggle("tuck", scroll > 400 && scroll > last + 2 && !root.classList.contains("locked"));
-      if (scroll < last - 2) nav.classList.remove("tuck");
+      nav.classList.toggle("tuck", root.classList.contains("tabs-stuck") || (scroll > 400 && scroll > last + 2 && !root.classList.contains("locked")));
+      if (scroll < last - 2 && !root.classList.contains("tabs-stuck")) nav.classList.remove("tuck");
       last = scroll;
     });
   }
@@ -161,6 +161,23 @@
     b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.35); });
     b.addEventListener("pointerleave", () => { gsap.to(b, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" }); });
   });
+
+
+  // tab switches: re-measure scroll animations, ease the new view in, bring the tab bar to the top
+  const tabsWrap = document.getElementById("tabsWrap");
+  window.__onTab = (name, o) => {
+    const view = document.querySelector('.view[data-view="' + name + '"]');
+    ScrollTrigger.refresh();
+    if (o.changed && !o.initial && view) gsap.fromTo(view, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: "expo.out", clearProps: "transform,opacity,visibility" });
+    if (o.scroll) {
+      const top = tabsWrap.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8;
+      scrollTo(top);
+    }
+    if (o.initial) return;
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
+  const tabSentinel = document.createElement("div"); tabSentinel.className = "tab-sentinel"; tabsWrap.before(tabSentinel);
+  new IntersectionObserver(([e]) => document.documentElement.classList.toggle("tabs-stuck", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(tabSentinel);
 
   addEventListener("load", () => ScrollTrigger.refresh());
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
