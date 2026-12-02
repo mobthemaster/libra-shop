@@ -169,6 +169,50 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
 .copy { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); text-align: center; }
 
+/* featured */
+.featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.feat { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border-radius: 22px; overflow: hidden; background: linear-gradient(135deg, rgba(199,184,255,.16), rgba(199,184,255,.02) 55%), var(--raise); border: 1px solid rgba(199,184,255,.35); box-shadow: 0 0 0 1px rgba(199,184,255,.08), 0 24px 60px -24px rgba(150,120,255,.45); }
+.feat .art { position: relative; min-height: 300px; background: radial-gradient(70% 70% at 40% 45%, rgba(199,184,255,.22), transparent 70%), var(--tile); display: grid; place-items: center; }
+.feat .art > img { width: 60%; max-width: 200px; height: auto; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); filter: drop-shadow(0 12px 30px rgba(150,120,255,.5)); animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+.feat .seen { position: absolute; right: 12px; bottom: 12px; width: 84px; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,.2); background: #000; }
+.feat .seen video { width: 100%; height: 100%; object-fit: cover; }
+.feat .seen span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; text-align: center; padding: 3px 0; background: rgba(0,0,0,.6); letter-spacing: .06em; text-transform: uppercase; }
+.feat .finfo { padding: 26px 24px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.flag { margin: 0; align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 4px 10px; }
+.feat h3 { margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 115%; text-transform: uppercase; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.02; }
+.feat .big { margin: 0; font-family: var(--display); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.feat .sub { margin: 0; color: var(--muted); font-size: 14px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.feat .btns { margin-top: 8px; }
+.deal { border: 1px solid rgba(199,184,255,.45); background: rgba(199,184,255,.1); color: var(--accent); border-radius: 999px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s, color .2s; }
+.deal:hover { background: var(--accent); color: var(--accent-ink); }
+.deal.small { padding: 7px 12px; font-size: 12.5px; }
+.item > .deal { align-self: flex-start; margin-top: -4px; }
+.item.hot .pic { background: radial-gradient(80% 80% at 50% 45%, rgba(199,184,255,.28), var(--tile) 72%); box-shadow: inset 0 0 0 1.5px rgba(199,184,255,.55), 0 14px 40px -18px rgba(150,120,255,.6); }
+.item.hot .badge { color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 2px 8px; font-weight: 700; }
+.lines .acts { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.lines .rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0; }
+.lines small.mine { color: var(--accent); }
+
+/* negotiate sheet */
+.dealscrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 70; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.dealscrim.on { opacity: 1; pointer-events: auto; }
+.dealbox { position: fixed; left: 50%; top: 50%; z-index: 80; width: min(420px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; transform: translate(-50%, -46%) scale(.98); opacity: 0; pointer-events: none; transition: transform .3s var(--ease), opacity .25s; background: var(--raise); border: 1px solid rgba(199,184,255,.3); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); }
+.dealbox.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+.dealhead { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.dealhead img { width: 64px; height: 64px; object-fit: cover; border-radius: 14px; background: var(--tile); }
+.dealhead strong { display: block; font-size: 16px; line-height: 1.25; }
+.dealhead span { color: var(--accent); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dealbox .chips { flex-wrap: wrap; }
+.dealbox .chip { font-size: 13px; padding: 7px 12px; }
+.gap { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
+.dealbox input, .dealbox textarea { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 13px; font-size: 15px; width: 100%; min-width: 0; color: var(--fg); }
+.dealbox .go { width: 100%; }
+@media (max-width: 900px) { .featured { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .feat { grid-template-columns: minmax(0, 1fr); } .feat .art { min-height: 220px; } }
+@media (prefers-reduced-motion: reduce) { .feat .art > img { animation: none; } }
+
 @media (max-width: 900px) {
   .links { display: none; }
   .garage { grid-template-columns: minmax(0, 1fr); }
@@ -189,7 +233,7 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
 <nav class="nav" id="nav">
   <div class="wrap">
     <a class="logo" href="#top">Bruce's Locker</a>
-    <div class="links"><a href="#garage">Garage</a><a href="#fits">Fits</a><a href="#wardrobe">Wardrobe</a><a href="#how">How to buy</a></div>
+    <div class="links"><a href="#garage">Garage</a><a href="#featured-block">Featured</a><a href="#fits">Fits</a><a href="#wardrobe">Wardrobe</a><a href="#how">How to buy</a></div>
     <button class="bag" id="openBag" type="button">Basket <b id="count">0</b></button>
   </div>
 </nav>
@@ -207,8 +251,13 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
 
 <main>
   <section class="block wrap" id="garage">
-    <div class="head"><h2>Garage<span class="count" id="carCount"></span></h2><p>Make an offer. Cash or tokens.</p></div>
+    <div class="head"><h2>Garage<span class="count" id="carCount"></span></h2><p>Buy at asking or tap Negotiate to send an offer.</p></div>
     <div class="garage" id="cars"></div>
+  </section>
+
+  <section class="block wrap" id="featured-block">
+    <div class="head"><h2>Featured</h2><p>The best pieces in the locker. Buy at asking or send me an offer.</p></div>
+    <div class="featured" id="featured"></div>
   </section>
 
   <section class="block wrap" id="fits">
@@ -229,7 +278,7 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
     <div class="head"><h2>How to buy</h2></div>
     <ol class="how">
       <li><strong>Add to basket</strong>Pick cars, fits or single pieces.</li>
-      <li><strong>Send your offer</strong>Fill in your name and offer, then copy the order.</li>
+      <li><strong>Negotiate</strong>Pay asking, or tap Negotiate on any item to send your own price.</li>
       <li><strong>Meet and trade</strong>DM me on Discord or call in game. We meet and swap.</li>
     </ol>
   </section>
@@ -248,7 +297,7 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
       <label for="buyerId">Your ID<input id="buyerId" name="id" inputmode="numeric" placeholder="1234"></label>
     </div>
     <div class="row2">
-      <label for="offer">Your offer<input id="offer" name="offer" required placeholder="$250,000"></label>
+      <label for="offer">Total offer<input id="offer" name="offer" required placeholder="$250,000"></label>
       <label for="payWith">Pay with<select id="payWith" name="pay"><option>Cash</option><option>Tokens</option><option>Cash + tokens</option></select></label>
     </div>
     <label for="buyerContact">Your Discord or phone<input id="buyerContact" name="contact" placeholder="discord name or (100) 000-0000"></label>
@@ -265,20 +314,44 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
   </div>
 </aside>
 
+<div class="dealscrim" id="dealScrim"></div>
+<div class="dealbox" id="deal" role="dialog" aria-modal="true" aria-labelledby="dealName">
+  <div class="dealhead"><img id="dealImg" alt=""><div><strong id="dealName"></strong><span id="dealAsk"></span></div><button class="x" id="dealClose" type="button" aria-label="Close">×</button></div>
+  <form id="dealForm" autocomplete="off">
+    <div class="chips" id="dealChips" role="group" aria-label="Quick offers"></div>
+    <label for="dealCash">Your cash offer<input id="dealCash" inputmode="decimal" placeholder="e.g. 9,000,000 or 9m"></label>
+    <p class="gap" id="dealGap" hidden></p>
+    <div id="tokenField"><label for="dealTokens">Tokens<input id="dealTokens" type="number" min="0" inputmode="numeric" placeholder="0"></label></div>
+    <label for="dealNote">Message (optional)<textarea id="dealNote" rows="2" placeholder="e.g. Can pay today, or swap for my car"></textarea></label>
+    <button class="go" type="submit">Add offer to basket</button>
+  </form>
+</div>
+
 <script src="items.js"></script>
 <script>
 (function () {
   const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
   const all = {};
-  cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, pay: c.pay, kind: "Car" });
-  looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, pay: "either", kind: "Full fit" });
-  items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, pay: i.pay, kind: i.cat });
+  cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, tokens: c.tokens || 0, pay: c.pay, kind: "Car" });
+  looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
+  items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, tokens: i.tokens || 0, pay: i.pay, kind: i.cat });
   const $ = id => document.getElementById(id);
   const payLabel = { cash: "Cash", tokens: "Tokens", either: "Cash or tokens" };
-  const priceText = p => p.price == null ? "Make an offer" : p.pay === "tokens" ? Number(p.price).toLocaleString("en-US") + " tokens" : "$" + Number(p.price).toLocaleString("en-US");
-  let basket = [];
-  try { basket = JSON.parse(localStorage.getItem("locker-basket-v2") || "[]").filter(id => all[id]); } catch (e) {}
-  const save = () => { try { localStorage.setItem("locker-basket-v2", JSON.stringify(basket)); } catch (e) {} };
+  const money = n => "$" + Math.round(Number(n)).toLocaleString("en-US");
+  const hasPrice = p => p.price != null || p.tokens > 0;
+  const priceText = p => {
+    if (!hasPrice(p)) return "Make an offer";
+    const parts = [];
+    if (p.price != null) parts.push(p.pay === "tokens" ? Number(p.price).toLocaleString("en-US") + " tokens" : money(p.price));
+    if (p.tokens) parts.push(p.tokens + " tokens");
+    return parts.join(" + ");
+  };
+  const offerText = o => [o.cash ? money(o.cash) : "", o.tokens ? o.tokens + " tokens" : ""].filter(Boolean).join(" + ");
+  const parseMoney = v => { const s = String(v).trim(); const n = Number(s.replace(/[^0-9.]/g, "")); if (!n) return 0; return /m$/i.test(s) ? n * 1e6 : /k$/i.test(s) ? n * 1e3 : n; };
+
+  let basket = [], offers = {};
+  try { basket = JSON.parse(localStorage.getItem("locker-basket-v2") || "[]").filter(id => all[id]); offers = JSON.parse(localStorage.getItem("locker-offers") || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem("locker-basket-v2", JSON.stringify(basket)); localStorage.setItem("locker-offers", JSON.stringify(offers)); } catch (e) {} };
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   function paint(b) {
@@ -291,9 +364,13 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
     const b = el("button", "add" + (plus ? " plus" : "")); b.type = "button"; b.dataset.id = id;
     b.onclick = () => toggle(id); paint(b); return b;
   }
+  function dealButton(id, small) {
+    const b = el("button", "deal" + (small ? " small" : ""), small ? "Negotiate" : "Negotiate price"); b.type = "button";
+    b.onclick = () => openDeal(id); return b;
+  }
   function priceRow(p) {
     const w = el("div", "meta");
-    w.append(el("span", "price" + (p.price == null ? " offer" : ""), priceText(p)), el("span", "pay " + p.pay, payLabel[p.pay] || "Cash or tokens"));
+    w.append(el("span", "price" + (hasPrice(p) ? "" : " offer"), priceText(p)), el("span", "pay " + p.pay, payLabel[p.pay] || "Cash or tokens"));
     return w;
   }
 
@@ -314,19 +391,33 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
     const info = el("div", "info");
     const parts = c.name.split(" ");
     info.append(el("p", "make", parts[0]), el("h3", null, parts.slice(1).join(" ")), el("p", "sub", c.sub));
-    const row = el("div", "row"); row.append(priceRow(c), addButton(c.id));
+    const row = el("div", "row"); const btns = el("div", "btns"); btns.append(dealButton(c.id, true), addButton(c.id));
+    row.append(priceRow(all[c.id]), btns);
     info.append(row); lot.append(shot, info); $("cars").append(lot);
   });
 
-  // fits: play only when on screen
-  $("fitCount").textContent = looks.length;
+  // featured
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .25 }) : null;
+  function loopVideo(media, label) {
+    const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + media + ".jpg"; v.src = "media/" + media + ".mp4"; v.setAttribute("aria-label", label);
+    if (io) io.observe(v); else v.autoplay = true; return v;
+  }
+  items.filter(i => i.featured && !i.sold).forEach(i => {
+    const card = el("article", "feat");
+    const art = el("div", "art"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; art.append(img);
+    if (i.look) { const seen = el("div", "seen"); seen.append(loopVideo(i.look, i.name + " worn in game"), el("span", null, "Worn in game")); art.append(seen); }
+    const info = el("div", "finfo");
+    info.append(el("p", "flag", "Featured"), el("h3", null, i.name), el("p", "big", priceText(all[i.id])), el("p", "sub", i.cat + " · " + (payLabel[i.pay] || "Cash or tokens")));
+    const btns = el("div", "btns"); btns.append(addButton(i.id), dealButton(i.id));
+    info.append(btns); card.append(art, info); $("featured").append(card);
+  });
+
+  // fits
+  $("fitCount").textContent = looks.length;
   looks.forEach(l => {
     const f = el("article", "fit");
-    const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + l.media + ".jpg"; v.src = "media/" + l.media + ".mp4"; v.setAttribute("aria-label", l.name);
-    if (io) io.observe(v); else v.autoplay = true;
     const cap = el("div", "cap"); const t = el("div"); t.append(el("strong", null, l.name), el("small", null, "Full fit · make an offer"));
-    cap.append(t, addButton(l.id, true)); f.append(v, cap); $("looks").append(f);
+    cap.append(t, addButton(l.id, true)); f.append(loopVideo(l.media, l.name), cap); $("looks").append(f);
   });
 
   // wardrobe
@@ -340,41 +431,100 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
   function renderGrid() {
     const grid = $("grid"); grid.textContent = "";
     const q = query.trim().toLowerCase();
-    const list = items.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + " " + i.cat).toLowerCase().includes(q)));
+    const list = items.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + " " + i.cat).toLowerCase().includes(q)))
+      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     if (!list.length) { grid.append(el("p", "empty", "Nothing matches. Try another word.")); return; }
     list.forEach(i => {
-      const card = el("article", "item" + (i.sold ? " sold" : ""));
+      const card = el("article", "item" + (i.sold ? " sold" : "") + (i.featured ? " hot" : ""));
       const pic = el("div", "pic"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; img.loading = "lazy"; img.width = 264; img.height = 216;
-      pic.append(img, el("span", "badge", i.sold ? "Sold" : i.cat)); if (i.qty > 1) pic.append(el("span", "qty", "x" + i.qty));
-      const l1 = el("div", "line1"); const t = el("div"); t.append(el("h3", null, i.name), priceRow(i));
+      pic.append(img, el("span", "badge", i.sold ? "Sold" : i.featured ? "Featured" : i.cat)); if (i.qty > 1) pic.append(el("span", "qty", "x" + i.qty));
+      const l1 = el("div", "line1"); const t = el("div"); t.append(el("h3", null, i.name), priceRow(all[i.id]));
       l1.append(t, addButton(i.id, true));
-      card.append(pic, l1); grid.append(card);
+      card.append(pic, l1, dealButton(i.id, true)); grid.append(card);
     });
   }
   $("search").addEventListener("input", e => { query = e.target.value; renderGrid(); });
+
+  // negotiate
+  let dealId = null;
+  function openDeal(id) {
+    dealId = id; const p = all[id];
+    $("dealImg").src = p.img; $("dealName").textContent = p.name; $("dealAsk").textContent = hasPrice(p) ? "Asking " + priceText(p) : "No set price. Name your offer.";
+    const o = offers[id] || {};
+    $("dealCash").value = o.cash ? Math.round(o.cash).toLocaleString("en-US") : "";
+    $("dealTokens").value = o.tokens || "";
+    $("tokenField").hidden = !(p.tokens || p.pay !== "cash");
+    $("dealNote").value = o.note || "";
+    const chips = $("dealChips"); chips.textContent = "";
+    if (p.price != null && p.pay !== "tokens") {
+      [["Full price", 1], ["5% off", .95], ["10% off", .9], ["15% off", .85]].forEach(([label, f]) => {
+        const b = el("button", "chip", label); b.type = "button";
+        b.onclick = () => { $("dealCash").value = Math.round(p.price * f).toLocaleString("en-US"); if (p.tokens) $("dealTokens").value = f === 1 ? p.tokens : Math.max(0, Math.round(p.tokens * f)); chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); updateGap(); };
+        chips.append(b);
+      });
+    }
+    chips.hidden = !chips.children.length;
+    updateGap();
+    $("deal").classList.add("on"); $("dealScrim").classList.add("on"); setTimeout(() => $("dealCash").focus(), 50);
+  }
+  function updateGap() {
+    const p = all[dealId]; const cash = parseMoney($("dealCash").value);
+    const g = $("dealGap");
+    if (p && p.price && cash) { const pct = Math.round((1 - cash / p.price) * 100); g.textContent = pct > 0 ? pct + "% under asking" : pct < 0 ? Math.abs(pct) + "% over asking" : "Full asking price"; g.hidden = false; }
+    else g.hidden = true;
+  }
+  $("dealCash").addEventListener("input", updateGap);
+  const closeDeal = () => { $("deal").classList.remove("on"); $("dealScrim").classList.remove("on"); };
+  $("dealScrim").onclick = closeDeal; $("dealClose").onclick = closeDeal;
+  $("dealForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cash = parseMoney($("dealCash").value), tokens = Number($("dealTokens").value) || 0;
+    if (!cash && !tokens) { $("dealCash").focus(); toast("Type an offer first"); return; }
+    offers[dealId] = { cash, tokens, note: $("dealNote").value.trim() };
+    if (!basket.includes(dealId)) basket = [...basket, dealId];
+    save(); document.querySelectorAll('.add[data-id="' + dealId + '"]').forEach(paint); renderBasket(); closeDeal();
+    toast("Offer added: " + offerText(offers[dealId]));
+  });
 
   // basket
   function toggle(id) {
     const adding = !basket.includes(id);
     basket = adding ? [...basket, id] : basket.filter(x => x !== id);
+    if (!adding) delete offers[id];
     save(); document.querySelectorAll('.add[data-id="' + id + '"]').forEach(paint); renderBasket();
     if (adding) toast("Added " + all[id].name);
+  }
+  function totals() {
+    let cash = 0, tokens = 0, open = false;
+    basket.forEach(id => {
+      const o = offers[id], p = all[id];
+      if (o) { cash += o.cash; tokens += o.tokens; }
+      else if (hasPrice(p)) { if (p.pay === "tokens") tokens += p.price || 0; else cash += p.price || 0; tokens += p.tokens || 0; }
+      else open = true;
+    });
+    return { cash, tokens, open };
   }
   function renderBasket() {
     const lines = $("lines"); lines.textContent = "";
     basket.forEach(id => {
       const p = all[id]; const li = el("li"); const img = el("img"); img.src = p.img; img.alt = "";
-      const t = el("div"); t.append(el("div", null, p.name), el("small", null, p.kind));
-      const rm = el("button", null, "Remove"); rm.type = "button"; rm.onclick = () => toggle(id);
-      li.append(img, t, rm); lines.append(li);
+      const t = el("div"); t.append(el("div", null, p.name));
+      const o = offers[id];
+      t.append(el("small", o ? "mine" : null, o ? "Your offer: " + offerText(o) : hasPrice(p) ? priceText(p) : "Make an offer"));
+      const acts = el("div", "acts"); acts.append(dealButton(id, true));
+      const rm = el("button", "rm", "Remove"); rm.type = "button"; rm.onclick = () => toggle(id); acts.append(rm);
+      li.append(img, t, acts); lines.append(li);
     });
+    const tt = totals();
+    const sum = [tt.cash ? money(tt.cash) : "", tt.tokens ? tt.tokens + " tokens" : ""].filter(Boolean).join(" + ");
+    $("offer").value = basket.length ? (sum ? sum + (tt.open ? " + offer on the rest" : "") : "") : "";
     $("emptyHint").hidden = basket.length > 0; $("count").textContent = basket.length; $("makeOrder").disabled = !basket.length; $("out").hidden = true;
   }
   $("orderForm").addEventListener("submit", e => {
     e.preventDefault(); const f = new FormData(e.target);
+    const line = id => { const p = all[id], o = offers[id]; let s = "- " + p.name; if (hasPrice(p)) s += " | asking " + priceText(p); if (o) s += " | my offer " + offerText(o) + (o.note ? " (" + o.note + ")" : ""); return s; };
     const text = ["Bruce's Locker order", "From: " + f.get("name") + (f.get("id") ? " #" + f.get("id") : ""), "Contact: " + (f.get("contact") || "-"), "Wants:",
-      ...basket.map(id => "- " + all[id].name + (all[id].price != null ? " (" + priceText(all[id]) + ")" : "")),
-      "Offer: " + f.get("offer") + " (" + f.get("pay") + ")", f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
+      ...basket.map(line), "Total offer: " + f.get("offer") + " (" + f.get("pay") + ")", f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
     $("orderText").value = text; $("out").hidden = false; $("orderText").scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   let tt;
@@ -385,7 +535,7 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
 
   const open = on => { $("drawer").classList.toggle("on", on); $("scrim").classList.toggle("on", on); };
   $("openBag").onclick = () => open(true); $("closeBag").onclick = () => open(false); $("scrim").onclick = () => open(false);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDeal(); open(false); } });
   const nav = $("nav"); const onScroll = () => nav.classList.toggle("solid", scrollY > 40); addEventListener("scroll", onScroll, { passive: true }); onScroll();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const hv = $("heroVid"); hv.removeAttribute("autoplay"); hv.pause(); }
 

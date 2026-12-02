@@ -1,8 +1,8 @@
-// Shop stock. price: number, or null for "Make an offer". pay: "cash" (tradable), "tokens" (bound) or "either".
+// Shop stock. price: cash number, or null for "Make an offer". tokens: extra token cost. featured: true shows it in Featured. pay: "cash" (tradable), "tokens" (bound) or "either".
 // Set sold: true when something sells.
 window.SHOP_CARS = [
-  { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo wrap, carbon wing, green-stitch cabin. Plate CARNAGE", imgs: ["media/gt-front.webp", "media/gt-side.webp", "media/gt-rear.webp", "media/gt-cabin.webp"], price: null, pay: "either", sold: false },
-  { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G-Wagon. Lilac paint, red calipers, digital dash. Plate SMUZCK02", imgs: ["media/g-34.webp", "media/g-side.webp", "media/g-front.webp", "media/g-cabin.webp"], price: null, pay: "either", sold: false },
+  { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo wrap, carbon wing, green-stitch cabin. Plate CARNAGE", imgs: ["media/gt-front.webp", "media/gt-side.webp", "media/gt-rear.webp", "media/gt-cabin.webp"], price: 700000, pay: "cash", sold: false },
+  { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G63. Lilac paint, red calipers, digital dash. Plate SMUZCK02", imgs: ["media/g-34.webp", "media/g-side.webp", "media/g-front.webp", "media/g-cabin.webp"], price: 455000, pay: "cash", sold: false },
 ];
 window.SHOP_LOOKS = [
   { id: "fit-bubbles", name: "Bubble Trail Fit", media: "look-bubbles" },
@@ -44,13 +44,13 @@ window.SHOP_ITEMS = [
   { id: "glow-strip", name: "Glow strip", cat: "Accessories", qty: 1, price: null, pay: "either", sold: false },
   { id: "white-balaclava", name: "White pattern balaclava", cat: "Masks", qty: 1, price: null, pay: "either", sold: false },
   { id: "cat-mask", name: "Black cat mask", cat: "Masks", qty: 1, price: null, pay: "either", sold: false },
-  { id: "lv-pants", name: "Blue monogram pants", cat: "Clothing", qty: 1, price: null, pay: "either", sold: false },
+  { id: "lv-pants", name: "Radiant LV Pants", cat: "Clothing", qty: 1, price: 10000000, tokens: 10, pay: "cash", sold: false, featured: true, look: "look-red" },
   { id: "boombox", name: "Boombox", cat: "Gear", qty: 1, price: null, pay: "either", sold: false },
   { id: "hoverboard", name: "Red hoverboard", cat: "Gear", qty: 1, price: null, pay: "either", sold: false },
   { id: "panda-hat", name: "Panda hat", cat: "Hats", qty: 1, price: null, pay: "either", sold: false, worn: true },
   { id: "pink-grill", name: "Pink fang grill", cat: "Accessories", qty: 1, price: null, pay: "either", sold: false, worn: true },
   { id: "white-sneakers", name: "White sneakers", cat: "Shoes", qty: 1, price: null, pay: "either", sold: false, worn: true },
-  { id: "purple-glow-mask", name: "Purple glow mask", cat: "Masks", qty: 1, price: null, pay: "either", sold: false, worn: true },
+  { id: "purple-glow-mask", name: "Skull Emissive Mask", cat: "Masks", qty: 1, price: 5000000, pay: "cash", sold: false, featured: true, worn: true, look: "look-glow" },
   { id: "white-gloves", name: "White gloves", cat: "Accessories", qty: 1, price: null, pay: "either", sold: false, worn: true },
   { id: "strap-tee", name: "Black tee with orange strap", cat: "Clothing", qty: 1, price: null, pay: "either", sold: false, worn: true },
   { id: "dragon-pet", name: "Black dragon pet", cat: "Pets", qty: 1, price: null, pay: "either", sold: false, worn: true },
