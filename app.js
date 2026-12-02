@@ -18,6 +18,9 @@
     if (p.tokens) parts.push(p.tokens + " tokens");
     return parts.join(" + ");
   };
+  const payText = p => p.price != null && p.tokens ? "Cash + tokens" : payLabel[p.pay] || "Cash or tokens";
+  const payClass = p => p.price != null && p.tokens ? "mixed" : p.pay;
+  const worth = p => (p.price || 0) + (p.tokens || 0) / 1000;
   const offerText = o => [o.cash ? money(o.cash) : "", o.tokens ? o.tokens + " tokens" : ""].filter(Boolean).join(" + ");
   const parseMoney = v => { const s = String(v).trim(); const n = Number(s.replace(/[^0-9.]/g, "")); if (!n) return 0; return /m$/i.test(s) ? n * 1e6 : /k$/i.test(s) ? n * 1e3 : n; };
   const photoLabel = src => ({ front: "Front", side: "Side", rear: "Rear", cabin: "Cabin", 34: "Three-quarter" })[src.split("-").pop().split(".")[0]] || "Photo";
@@ -43,7 +46,7 @@
   }
   function priceRow(p) {
     const w = el("div", "meta");
-    w.append(el("span", "price" + (hasPrice(p) ? "" : " offer"), priceText(p)), el("span", "pay " + p.pay, payLabel[p.pay] || "Cash or tokens"));
+    w.append(el("span", "price" + (hasPrice(p) ? "" : " offer"), priceText(p)), el("span", "pay " + payClass(p), payText(p)));
     return w;
   }
 
@@ -58,7 +61,7 @@
     const parts = c.name.split(" ");
     copy.append(el("p", "make", "0" + (ci + 1) + " · " + parts[0]), el("h3", null, parts.slice(1).join(" ")), el("p", "sub", c.sub));
     const pr = el("p", "big-price", priceText(all[c.id])); if (c.price) { pr.dataset.count = c.price; }
-    copy.append(pr, el("p", "pay " + c.pay, payLabel[c.pay] || "Cash or tokens"));
+    copy.append(pr, el("p", "pay " + payClass(all[c.id]), payText(all[c.id])));
     const btns = el("div", "btns"); btns.append(addButton(c.id), dealButton(c.id, false)); copy.append(btns);
     const pager = el("div", "pager");
     c.imgs.forEach((src, n) => {
@@ -87,7 +90,7 @@
     if (i.look) { const seen = el("div", "seen"); seen.append(loopVideo(i.look, i.name + " worn in game"), el("span", null, "Worn in game")); art.append(seen); }
     const info = el("div", "finfo");
     const big = el("p", "big", priceText(all[i.id])); if (i.price) { big.dataset.count = i.price; if (i.tokens) big.dataset.suffix = " + " + i.tokens + " tokens"; }
-    info.append(el("p", "flag", "Featured"), el("h3", null, i.name), big, el("p", "sub", i.cat + " · " + (payLabel[i.pay] || "Cash or tokens")));
+    info.append(el("p", "flag", "Featured"), el("h3", null, i.name), big, el("p", "sub", i.cat + " · " + payText(all[i.id])));
     const btns = el("div", "btns"); btns.append(addButton(i.id), dealButton(i.id));
     info.append(btns); card.append(art, info); $("featured").append(card);
   });
@@ -102,7 +105,7 @@
 
   // wardrobe
   const cats = ["All", ...new Set(items.map(i => i.cat))];
-  let cat = "All", query = "";
+  let cat = "All", query = "", sort = "featured";
   $("itemCount").textContent = items.filter(i => !i.sold).length;
   function renderChips() {
     $("chips").textContent = "";
@@ -112,7 +115,7 @@
     const grid = $("grid"); grid.textContent = "";
     const q = query.trim().toLowerCase();
     const list = items.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + " " + i.cat).toLowerCase().includes(q)))
-      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+      .sort((a, b) => sort === "high" ? worth(all[b.id]) - worth(all[a.id]) : sort === "low" ? worth(all[a.id]) - worth(all[b.id]) : (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
     if (!list.length) { grid.append(el("p", "empty", "Nothing matches. Try another word.")); return; }
     list.forEach(i => {
       const card = el("article", "item" + (i.sold ? " sold" : "") + (i.featured ? " hot" : ""));
@@ -126,6 +129,16 @@
     if (window.__gridRendered) window.__gridRendered();
   }
   $("search").addEventListener("input", e => { query = e.target.value; renderGrid(true); });
+  $("sort").addEventListener("change", e => { sort = e.target.value; renderGrid(true); });
+
+  // ticker: the priciest pieces scroll past in a loop
+  const top = items.filter(i => !i.sold && hasPrice(all[i.id])).sort((x, y) => worth(all[y.id]) - worth(all[x.id])).slice(0, 12);
+  const track = $("tickerTrack");
+  if (track && top.length) {
+    const row = () => { const r = el("div", "tick-row"); top.forEach(i => { const t = el("span", "tick"); const im = el("img"); im.src = "img/" + i.id + ".webp"; im.alt = ""; t.append(im, el("b", null, i.name), el("span", null, priceText(all[i.id]))); r.append(t); }); return r; };
+    const r2 = row(); r2.setAttribute("aria-hidden", "true");
+    track.append(row(), r2);
+  }
 
   // fly a picture of the item into the basket button
   function fly(src) {

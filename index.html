@@ -39,8 +39,10 @@
 
 <main>
   <section class="statement wrap" aria-label="About the locker">
-    <p id="statement">Two cars. Sixty-plus pieces. Masks that glow, pets on your shoulder, and the drip people stop you for. All of it is up for grabs.</p>
+    <p id="statement">Two cars. Sixty-one pieces. Masks that glow, pets on your shoulder, and the drip people stop you for. All of it is up for grabs.</p>
   </section>
+
+  <section class="ticker" aria-label="Top pieces"><div class="ticker-track" id="tickerTrack"></div></section>
 
   <section id="garage" class="garage-block">
     <div class="wrap head reveal"><h2>Garage<span class="count" id="carCount"></span></h2><p>Scroll through each car. Buy at asking or tap Negotiate.</p></div>
@@ -63,6 +65,7 @@
     <div class="head reveal"><h2>Wardrobe<span class="count" id="itemCount"></span></h2><p>Masks, pets, wings, drip and accessories.</p></div>
     <div class="toolbar reveal">
       <input class="search" id="search" type="search" placeholder="Search, like mask or pet" aria-label="Search the wardrobe">
+      <label class="sortbox" for="sort"><span>Sort</span><select id="sort"><option value="featured">Featured first</option><option value="high">Price: high to low</option><option value="low">Price: low to high</option></select></label>
       <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
     </div>
     <div class="grid" id="grid"></div>

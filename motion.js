@@ -127,13 +127,13 @@
     gsap.from(".fit", { x: 60, autoAlpha: 0, duration: 1.1, stagger: 0.08, ease, scrollTrigger: { trigger: "#fits", start: "top 75%", once: true } });
   });
 
-  // wardrobe cards cascade in
-  const batchIn = () => ScrollTrigger.batch(".item:not(.seen-in)", {
-    start: "top 92%", once: true,
-    onEnter: b => { b.forEach(x => x.classList.add("seen-in")); gsap.fromTo(b, { y: 50, autoAlpha: 0, scale: 0.96 }, { y: 0, autoAlpha: 1, scale: 1, duration: 1, stagger: 0.05, ease, overwrite: true }); }
-  });
-  batchIn();
-  window.__gridRendered = () => { document.querySelectorAll(".item").forEach(x => x.classList.add("seen-in")); ScrollTrigger.refresh(); };
+  // wardrobe cards cascade in as they come into view (IntersectionObserver: never leaves a card stuck hidden)
+  let queue = [], flushT = null;
+  const flush = () => { queue.forEach((x, n) => x.animate([{ opacity: 0, transform: "translateY(50px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 1000, delay: Math.min(n, 8) * 55, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" })); queue = []; flushT = null; };
+  const gio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; gio.unobserve(e.target); queue.push(e.target); if (!flushT) flushT = requestAnimationFrame(flush); }), { rootMargin: "0px 0px -6% 0px" });
+  const watchGrid = () => document.querySelectorAll(".item").forEach(x => { if (x.getBoundingClientRect().top > innerHeight) gio.observe(x); });
+  watchGrid();
+  window.__gridRendered = () => ScrollTrigger.refresh();
 
   // how-to numbers and outro
   gsap.from(".outro h2", { scale: 0.86, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".outro", start: "top 95%", end: "top 45%", scrub: 0.6 } });
