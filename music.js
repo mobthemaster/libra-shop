@@ -41,6 +41,7 @@
       api.createController(el, { uri: "spotify:track:" + TRACKS[current].id, width: "100%", height: 152, theme: "dark" }, c => {
         controller = c;
         c.addListener("playback_update", e => { const on = e && e.data && !e.data.isPaused; btn.classList.toggle("playing", on); panel.classList.toggle("playing", on); });
+        c.addListener("ready", () => { if (pending && pending.play) { c.play(); pending = null; } });
         if (pending) { if (pending.uri !== "spotify:track:" + TRACKS[current].id) c.loadUri(pending.uri); if (pending.play) setTimeout(() => c.play(), 600); pending = null; }
       });
     };
@@ -54,6 +55,22 @@
     if (on && !controller && !loading) { pending = { uri: "spotify:track:" + TRACKS[current].id, play: true }; boot(); }
   }
   btn.onclick = () => open(!panel.classList.contains("on"));
+
+  // browsers only allow sound after the visitor's first tap or key press, so: load Spotify quietly,
+  // then start the song on the very first interaction (unless they paused it themselves)
+  let userPaused = false;
+  setTimeout(boot, 1200);
+  const kick = () => {
+    if (userPaused) return;
+    if (controller) controller.play(); else pending = { uri: "spotify:track:" + TRACKS[current].id, play: true };
+    toast();
+  };
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, kick, { once: true, capture: true }));
+  function toast() {
+    const t = document.createElement("div"); t.className = "now-toast"; t.setAttribute("role", "status");
+    t.textContent = "Now playing: " + TRACKS[current].name + " · EsDeeKid";
+    document.body.append(t); setTimeout(() => t.remove(), 3200);
+  }
   document.getElementById("musicClose").onclick = () => open(false);
   document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
   document.addEventListener("pointerdown", e => { if (panel.classList.contains("on") && !panel.contains(e.target) && !btn.contains(e.target)) open(false); });

@@ -88,24 +88,27 @@
     const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + media + ".jpg"; v.src = "media/" + media + ".mp4"; v.setAttribute("aria-label", label);
     if (io) io.observe(v); else v.autoplay = true; return v;
   }
-  // featured: each piece gets a 3D photo scene like the 24/7 store
+  // featured: big photo with a thumbnail strip, details beside it
   items.filter(i => i.featured && !i.sold).forEach((i, n) => {
     const photos = i.photos || ["img/" + i.id + ".webp"];
-    const sec = el("section", "estate f3d" + (n % 2 ? " flip" : ""));
-    const pin = el("div", "estate-pin");
-    const stage = el("div", "estate-stage"), tilt = el("div", "estate-tilt"), scene = el("div", "estate-scene");
-    const main = el("div", "e-card e-main"); const mi = el("img"); mi.src = photos[0]; mi.alt = i.name; main.append(mi); scene.append(main);
-    ["e-a", "e-b", "e-c", "e-d"].forEach((k, j) => {
-      const src = photos[j + 1]; if (!src) return;
-      const c = el("div", "e-card e-sat " + k), bob = el("div", "bob"), im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bob.append(im); c.append(bob); scene.append(c);
-    });
-    tilt.append(scene); stage.append(tilt);
-    const copy = el("div", "wrap estate-copy");
-    const flag = el("p", "e-flag"); flag.append(el("span"), "Featured · " + i.cat);
-    const pr = el("p", "e-price", priceText(all[i.id])); if (i.price) { pr.dataset.count = i.price; if (i.tokens) pr.dataset.suffix = " + " + i.tokens + " tokens"; }
+    const sec = el("article", "feature reveal" + (n % 2 ? " flip" : ""));
+    const media = el("div", "fx-media");
+    const main = el("img", "fx-main"); main.src = photos[0]; main.alt = i.name; media.append(main);
+    if (photos.length > 1) {
+      const th = el("div", "fx-thumbs");
+      photos.forEach((src, j) => {
+        const b = el("button", "fx-thumb"); b.type = "button"; b.setAttribute("aria-label", "Photo " + (j + 1)); b.setAttribute("aria-pressed", String(j === 0));
+        const im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; b.append(im);
+        b.onclick = () => { main.src = src; th.querySelectorAll(".fx-thumb").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (!calm) main.animate([{ opacity: .3, transform: "scale(1.03)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.22,1,.36,1)" }); };
+        th.append(b);
+      });
+      media.append(th);
+    }
+    const copy = el("div", "fx-copy");
+    const pr = el("p", "fx-price", priceText(all[i.id])); if (i.price) { pr.dataset.count = i.price; if (i.tokens) pr.dataset.suffix = " + " + i.tokens + " tokens"; }
     const btns = el("div", "btns"); btns.append(addButton(i.id), dealButton(i.id));
-    copy.append(flag, el("h2", "e-title", i.name), el("p", "e-sub", i.blurb || ""), pr, el("p", "e-offer", payText(all[i.id]) + " · open to offers"), btns);
-    pin.append(el("div", "estate-glow"), stage, copy); sec.append(pin); $("featured").append(sec);
+    copy.append(el("p", "fx-flag", "Featured · " + i.cat), el("h3", "fx-title", i.name), el("p", "fx-blurb", i.blurb || ""), pr, el("p", "fx-pay", payText(all[i.id]) + " · open to offers"), btns);
+    sec.append(media, copy); $("featured").append(sec);
   });
 
   // wardrobe
@@ -148,8 +151,8 @@
   // fly a picture of the item into the basket button
   function fly(src) {
     if (calm || !src) return;
-    const card = src.closest(".item, .showcase, .estate");
-    const pic = card && card.querySelector(".pic img, .frame.on, .e-main img");
+    const card = src.closest(".item, .showcase, .estate, .feature");
+    const pic = card && card.querySelector(".pic img, .frame.on, .e-main img, .fx-main");
     const bag = document.getElementById("nav").classList.contains("tuck") || $("openBag").getBoundingClientRect().bottom < 0 ? $("tabBag") : $("openBag");
     if (!pic) { bump(); return; }
     const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();
