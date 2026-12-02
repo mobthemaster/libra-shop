@@ -19,7 +19,7 @@
   // smooth scroll
   let lenis = null;
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95 });
+    lenis = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 1.05, touchMultiplier: 1.4 });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -52,7 +52,7 @@
   if (document.getElementById("estateScene")) {
     const sats = gsap.utils.toArray(".e-sat");
     const pinWide = matchMedia("(min-width: 901px)").matches;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: ".estate", start: pinWide ? "top top" : "top 70%", end: pinWide ? "+=110%" : "bottom 60%", scrub: 1, pin: pinWide ? ".estate-pin" : false } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: ".estate", start: pinWide ? "top top" : "top 70%", end: pinWide ? "+=65%" : "bottom 60%", scrub: 0.6, pin: pinWide ? ".estate-pin" : false } });
     tl.from("#estateScene", { rotationX: 58, rotationY: 0, rotationZ: -12, scale: 0.62, yPercent: 22, ease: "power2.out", duration: 1 }, 0)
       .from(sats, { left: "30%", top: "20%", z: -60, autoAlpha: 0, scale: 0.7, ease: "power3.out", stagger: 0.06, duration: 0.8 }, 0.15)
       .from("#estateCopy > *", { x: -70, autoAlpha: 0, ease: "power3.out", stagger: 0.07, duration: 0.6 }, 0.3)
@@ -136,7 +136,7 @@
   mm.add("(min-width: 901px)", () => {
     const strip = document.getElementById("looks");
     const dist = () => Math.max(0, strip.scrollWidth - strip.parentElement.clientWidth);
-    const tw = gsap.to(strip, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#fits", pin: ".fits-pin", start: "top top", end: () => "+=" + (dist() + innerHeight * 0.3), scrub: 0.8, invalidateOnRefresh: true } });
+    const tw = gsap.to(strip, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#fits", pin: ".fits-pin", start: "top top", end: () => "+=" + (dist() + innerHeight * 0.1), scrub: 0.5, invalidateOnRefresh: true } });
     gsap.from(".fit", { y: 80, autoAlpha: 0, duration: 1.2, stagger: 0.08, ease, scrollTrigger: { trigger: "#fits", start: "top 70%", once: true } });
     return () => tw.kill();
   });
@@ -178,6 +178,15 @@
   };
   const tabSentinel = document.createElement("div"); tabSentinel.className = "tab-sentinel"; tabsWrap.before(tabSentinel);
   new IntersectionObserver(([e]) => document.documentElement.classList.toggle("tabs-stuck", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(tabSentinel);
+
+  // reading progress + back to top
+  const bar = document.createElement("div"); bar.className = "progress"; document.body.append(bar);
+  gsap.to(bar, { scaleX: 1, ease: "none", scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.3 } });
+  const up = document.createElement("button"); up.className = "to-top"; up.type = "button"; up.setAttribute("aria-label", "Back to the tabs");
+  up.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  document.body.append(up);
+  up.onclick = () => scrollTo(document.getElementById("tabsWrap").getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY) - 8);
+  ScrollTrigger.create({ start: () => innerHeight * 1.6, end: "max", onToggle: s => up.classList.toggle("on", s.isActive) });
 
   addEventListener("load", () => ScrollTrigger.refresh());
   if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());

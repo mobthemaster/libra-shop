@@ -251,7 +251,7 @@
   let tt;
   function toast(msg) { let t = document.querySelector(".toast"); if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1900); }
   async function copy(text, done, field) { try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { if (field) { field.focus(); field.select(); } toast("Select the text and copy it"); } }
-  $("copyOrder").onclick = () => copy($("orderText").value, "Copied. Send it to mobthemaster on Discord", $("orderText"));
+  $("copyOrder").onclick = () => copy($("orderText").value, "Copied! Now DM it to mobthemaster on Discord", $("orderText"));
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent, "Copied " + $(b.dataset.copy).textContent));
 
   function lockScroll(on) { const l = window.__lenis; if (l) on ? l.stop() : l.start(); document.documentElement.classList.toggle("locked", on); }
@@ -261,6 +261,22 @@
 
   const mt = $("motionToggle");
   if (mt) { mt.textContent = calm ? "Turn animations on" : "Turn animations off"; mt.onclick = () => { try { localStorage.setItem("locker-calm", calm ? "0" : "1"); } catch (e) {} location.reload(); }; }
+
+  // "send me a DM" box shown under every finished order, house offer and trade
+  function dmStep() {
+    const box = el("div", "dm-step");
+    box.append(el("strong", null, "Last step: DM this to me on Discord"));
+    const ol = el("ol");
+    const li1 = el("li", null, "Tap Copy above.");
+    const li2 = el("li"); li2.append("Open Discord and DM ", el("b", "user", "mobthemaster"), ".");
+    const li3 = el("li", null, "Paste it and send. I reply fast.");
+    ol.append(li1, li2, li3);
+    const link = el("a", null, "Open Discord"); link.href = "https://discord.com/app"; link.target = "_blank"; link.rel = "noopener";
+    box.append(ol, link, el("p", "hint", "No Discord? Call me in game on (100) 000-0077."));
+    return box;
+  }
+  $("out").append(dmStep());
+  document.querySelectorAll(".msgout").forEach(o => o.append(dmStep()));
 
   // tabs: Clothing / Garage / Business / Buying
   const TABS = ["clothing", "garage", "business", "buying"];
@@ -291,6 +307,16 @@
   document.querySelectorAll("[data-tablink]").forEach(l => l.addEventListener("click", e => { e.preventDefault(); setTab(l.dataset.tablink, { scroll: true }); }));
   addEventListener("resize", movePill);
   if (document.fonts) document.fonts.ready.then(movePill);
+  // "Next" button at the end of each tab keeps people scrolling through the shop
+  const LABEL = { clothing: "Clothing", garage: "Garage", business: "Business", buying: "Buying" };
+  const ORDER = ["business", "garage", "clothing", "buying"];
+  document.querySelectorAll(".view").forEach(v => {
+    const nx = ORDER[(ORDER.indexOf(v.dataset.view) + 1) % ORDER.length];
+    const wrap = el("div", "next-tab"); const b = el("button"); b.type = "button";
+    b.append(el("small", null, "Next"), LABEL[nx], el("i", null, "→"));
+    b.onclick = () => setTab(nx, { scroll: true }); wrap.append(b); v.append(wrap);
+  });
+
   const fromHash = (location.hash || "").slice(1);
   setTab(TABS.includes(fromHash) ? fromHash : "business", { initial: true });
 
@@ -298,7 +324,7 @@
   function wireMsg(form, build) {
     const out = form.querySelector(".msgout"), ta = out.querySelector("textarea");
     form.addEventListener("submit", e => { e.preventDefault(); ta.value = build(new FormData(form)); out.hidden = false; ta.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
-    out.querySelector(".copy-msg").onclick = () => copy(ta.value, "Copied. Send it to mobthemaster on Discord", ta);
+    out.querySelector(".copy-msg").onclick = () => copy(ta.value, "Copied! Now DM it to mobthemaster on Discord", ta);
   }
   wireMsg($("houseForm"), f => ["House for Bruce", "From: " + f.get("name"), "Contact: " + f.get("contact"), "Where: " + f.get("where"), "Price: " + f.get("price"),
     f.get("what") ? "Has: " + f.get("what") : "", f.get("swap") ? "Open to a swap from your locker" : ""].filter(Boolean).join("\n"));
