@@ -1,0 +1,248 @@
+// Shop logic: renders cars, featured, fits and wardrobe, runs the basket and the negotiate box.
+// Animations live in motion.js; this file works on its own if the animation libraries fail to load.
+(function () {
+  const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
+  const all = {};
+  cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, tokens: c.tokens || 0, pay: c.pay, kind: "Car" });
+  looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
+  items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, tokens: i.tokens || 0, pay: i.pay, kind: i.cat });
+  const $ = id => document.getElementById(id);
+  let calm = false; try { calm = localStorage.getItem("locker-calm") === "1"; } catch (e) {}
+  const payLabel = { cash: "Cash", tokens: "Tokens", either: "Cash or tokens" };
+  const money = n => "$" + Math.round(Number(n)).toLocaleString("en-US");
+  const hasPrice = p => p.price != null || p.tokens > 0;
+  const priceText = p => {
+    if (!hasPrice(p)) return "Make an offer";
+    const parts = [];
+    if (p.price != null) parts.push(p.pay === "tokens" ? Number(p.price).toLocaleString("en-US") + " tokens" : money(p.price));
+    if (p.tokens) parts.push(p.tokens + " tokens");
+    return parts.join(" + ");
+  };
+  const offerText = o => [o.cash ? money(o.cash) : "", o.tokens ? o.tokens + " tokens" : ""].filter(Boolean).join(" + ");
+  const parseMoney = v => { const s = String(v).trim(); const n = Number(s.replace(/[^0-9.]/g, "")); if (!n) return 0; return /m$/i.test(s) ? n * 1e6 : /k$/i.test(s) ? n * 1e3 : n; };
+  const photoLabel = src => ({ front: "Front", side: "Side", rear: "Rear", cabin: "Cabin", 34: "Three-quarter" })[src.split("-").pop().split(".")[0]] || "Photo";
+
+  let basket = [], offers = {};
+  try { basket = JSON.parse(localStorage.getItem("locker-basket-v2") || "[]").filter(id => all[id]); offers = JSON.parse(localStorage.getItem("locker-offers") || "{}"); } catch (e) {}
+  const save = () => { try { localStorage.setItem("locker-basket-v2", JSON.stringify(basket)); localStorage.setItem("locker-offers", JSON.stringify(offers)); } catch (e) {} };
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function paint(b) {
+    const on = basket.includes(b.dataset.id);
+    b.setAttribute("aria-pressed", String(on));
+    if (b.classList.contains("plus")) { b.textContent = on ? "✓" : "+"; b.setAttribute("aria-label", (on ? "Remove " : "Add ") + all[b.dataset.id].name); }
+    else b.textContent = on ? "Added" : "Add to basket";
+  }
+  function addButton(id, plus) {
+    const b = el("button", "add" + (plus ? " plus" : "")); b.type = "button"; b.dataset.id = id;
+    b.onclick = () => toggle(id, b); paint(b); return b;
+  }
+  function dealButton(id, small) {
+    const b = el("button", "deal" + (small ? " small" : ""), small ? "Negotiate" : "Negotiate price"); b.type = "button";
+    b.onclick = () => openDeal(id); return b;
+  }
+  function priceRow(p) {
+    const w = el("div", "meta");
+    w.append(el("span", "price" + (hasPrice(p) ? "" : " offer"), priceText(p)), el("span", "pay " + p.pay, payLabel[p.pay] || "Cash or tokens"));
+    return w;
+  }
+
+  // garage: one pinned showcase per car, photos change as you scroll (motion.js) or by tapping the pager
+  $("carCount").textContent = cars.length;
+  cars.forEach((c, ci) => {
+    const sec = el("section", "showcase" + (c.sold ? " sold" : "")); sec.dataset.n = c.imgs.length; sec.style.setProperty("--n", c.imgs.length);
+    const stage = el("div", "stage");
+    const frames = el("div", "frames");
+    c.imgs.forEach((src, n) => { const f = el("img", "frame" + (n === 0 ? " on" : "")); f.src = src; f.alt = c.name + ", " + photoLabel(src).toLowerCase(); if (n) f.loading = "lazy"; frames.append(f); });
+    const copy = el("div", "wrap copy");
+    const parts = c.name.split(" ");
+    copy.append(el("p", "make", "0" + (ci + 1) + " · " + parts[0]), el("h3", null, parts.slice(1).join(" ")), el("p", "sub", c.sub));
+    const pr = el("p", "big-price", priceText(all[c.id])); if (c.price) { pr.dataset.count = c.price; }
+    copy.append(pr, el("p", "pay " + c.pay, payLabel[c.pay] || "Cash or tokens"));
+    const btns = el("div", "btns"); btns.append(addButton(c.id), dealButton(c.id, false)); copy.append(btns);
+    const pager = el("div", "pager");
+    c.imgs.forEach((src, n) => {
+      const b = el("button", null, photoLabel(src)); b.type = "button"; b.setAttribute("aria-pressed", String(n === 0)); b.dataset.n = n;
+      b.onclick = () => { if (window.__showcaseGo) window.__showcaseGo(sec, n); else setFrame(sec, n); };
+      pager.append(b);
+    });
+    stage.append(frames, el("div", "stage-shade"), copy, pager);
+    sec.append(stage); $("cars").append(sec);
+  });
+  function setFrame(sec, n) {
+    sec.querySelectorAll(".frame").forEach((f, i) => f.classList.toggle("on", i === n));
+    sec.querySelectorAll(".pager button").forEach((b, i) => b.setAttribute("aria-pressed", String(i === n)));
+  }
+  window.__setFrame = setFrame;
+
+  // featured
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .2 }) : null;
+  function loopVideo(media, label) {
+    const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + media + ".jpg"; v.src = "media/" + media + ".mp4"; v.setAttribute("aria-label", label);
+    if (io) io.observe(v); else v.autoplay = true; return v;
+  }
+  items.filter(i => i.featured && !i.sold).forEach(i => {
+    const card = el("article", "feat");
+    const art = el("div", "art"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; art.append(el("div", "glow"), img);
+    if (i.look) { const seen = el("div", "seen"); seen.append(loopVideo(i.look, i.name + " worn in game"), el("span", null, "Worn in game")); art.append(seen); }
+    const info = el("div", "finfo");
+    const big = el("p", "big", priceText(all[i.id])); if (i.price) { big.dataset.count = i.price; if (i.tokens) big.dataset.suffix = " + " + i.tokens + " tokens"; }
+    info.append(el("p", "flag", "Featured"), el("h3", null, i.name), big, el("p", "sub", i.cat + " · " + (payLabel[i.pay] || "Cash or tokens")));
+    const btns = el("div", "btns"); btns.append(addButton(i.id), dealButton(i.id));
+    info.append(btns); card.append(art, info); $("featured").append(card);
+  });
+
+  // fits
+  $("fitCount").textContent = looks.length;
+  looks.forEach(l => {
+    const f = el("article", "fit");
+    const cap = el("div", "cap"); const t = el("div"); t.append(el("strong", null, l.name), el("small", null, "Full fit · make an offer"));
+    cap.append(t, addButton(l.id, true)); f.append(loopVideo(l.media, l.name), cap); $("looks").append(f);
+  });
+
+  // wardrobe
+  const cats = ["All", ...new Set(items.map(i => i.cat))];
+  let cat = "All", query = "";
+  $("itemCount").textContent = items.filter(i => !i.sold).length;
+  function renderChips() {
+    $("chips").textContent = "";
+    cats.forEach(c => { const b = el("button", "chip", c); b.type = "button"; b.setAttribute("aria-pressed", String(c === cat)); b.onclick = () => { cat = c; renderChips(); renderGrid(true); }; $("chips").append(b); });
+  }
+  function renderGrid(animate) {
+    const grid = $("grid"); grid.textContent = "";
+    const q = query.trim().toLowerCase();
+    const list = items.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + " " + i.cat).toLowerCase().includes(q)))
+      .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    if (!list.length) { grid.append(el("p", "empty", "Nothing matches. Try another word.")); return; }
+    list.forEach(i => {
+      const card = el("article", "item" + (i.sold ? " sold" : "") + (i.featured ? " hot" : ""));
+      const pic = el("div", "pic"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; img.loading = "lazy"; img.width = 264; img.height = 216;
+      pic.append(img, el("span", "badge", i.sold ? "Sold" : i.featured ? "Featured" : i.cat)); if (i.qty > 1) pic.append(el("span", "qty", "x" + i.qty));
+      const l1 = el("div", "line1"); const t = el("div"); t.append(el("h3", null, i.name), priceRow(all[i.id]));
+      l1.append(t, addButton(i.id, true));
+      card.append(pic, l1, dealButton(i.id, true)); grid.append(card);
+    });
+    if (animate && !calm) [...grid.children].slice(0, 24).forEach((c, n) => c.animate([{ opacity: 0, transform: "translateY(24px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: n * 28, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
+    if (window.__gridRendered) window.__gridRendered();
+  }
+  $("search").addEventListener("input", e => { query = e.target.value; renderGrid(true); });
+
+  // fly a picture of the item into the basket button
+  function fly(src) {
+    if (calm || !src) return;
+    const card = src.closest(".item, .feat, .fit, .showcase");
+    const pic = card && card.querySelector(".pic img, .art > img, video, .frame.on");
+    const bag = $("openBag");
+    if (!pic) { bump(); return; }
+    const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();
+    const ghost = el("img", "flyer"); ghost.src = pic.tagName === "VIDEO" ? pic.poster : pic.currentSrc || pic.src;
+    const size = Math.min(140, a.width, a.height);
+    Object.assign(ghost.style, { left: a.left + a.width / 2 - size / 2 + "px", top: a.top + a.height / 2 - size / 2 + "px", width: size + "px", height: size + "px" });
+    document.body.append(ghost);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    ghost.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1, borderRadius: "18px" },
+      { transform: `translate(${dx * .55}px, ${dy * .55 - 90}px) scale(.6)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.12)`, opacity: .4, borderRadius: "50%" }
+    ], { duration: 820, easing: "cubic-bezier(.6,0,.3,1)" }).onfinish = () => { ghost.remove(); bump(); };
+  }
+  function bump() { if (!calm) $("openBag").animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.34,1.56,.64,1)" }); }
+
+  // negotiate
+  let dealId = null;
+  function openDeal(id) {
+    dealId = id; const p = all[id];
+    $("dealImg").src = p.img; $("dealName").textContent = p.name; $("dealAsk").textContent = hasPrice(p) ? "Asking " + priceText(p) : "No set price. Name your offer.";
+    const o = offers[id] || {};
+    $("dealCash").value = o.cash ? Math.round(o.cash).toLocaleString("en-US") : "";
+    $("dealTokens").value = o.tokens || "";
+    $("tokenField").hidden = !(p.tokens || p.pay !== "cash");
+    $("dealNote").value = o.note || "";
+    const chips = $("dealChips"); chips.textContent = "";
+    if (p.price != null && p.pay !== "tokens") {
+      [["Full price", 1], ["5% off", .95], ["10% off", .9], ["15% off", .85]].forEach(([label, f]) => {
+        const b = el("button", "chip", label); b.type = "button";
+        b.onclick = () => { $("dealCash").value = Math.round(p.price * f).toLocaleString("en-US"); if (p.tokens) $("dealTokens").value = f === 1 ? p.tokens : Math.max(0, Math.round(p.tokens * f)); chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); updateGap(); };
+        chips.append(b);
+      });
+    }
+    chips.hidden = !chips.children.length;
+    updateGap(); lockScroll(true);
+    $("deal").classList.add("on"); $("dealScrim").classList.add("on"); setTimeout(() => $("dealCash").focus({ preventScroll: true }), 80);
+  }
+  function updateGap() {
+    const p = all[dealId]; const cash = parseMoney($("dealCash").value);
+    const g = $("dealGap");
+    if (p && p.price && cash) { const pct = Math.round((1 - cash / p.price) * 100); g.textContent = pct > 0 ? pct + "% under asking" : pct < 0 ? Math.abs(pct) + "% over asking" : "Full asking price"; g.hidden = false; }
+    else g.hidden = true;
+  }
+  $("dealCash").addEventListener("input", updateGap);
+  const closeDeal = () => { if (!$("deal").classList.contains("on")) return; $("deal").classList.remove("on"); $("dealScrim").classList.remove("on"); lockScroll(false); };
+  $("dealScrim").onclick = closeDeal; $("dealClose").onclick = closeDeal;
+  $("dealForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cash = parseMoney($("dealCash").value), tokens = Number($("dealTokens").value) || 0;
+    if (!cash && !tokens) { $("dealCash").focus(); toast("Type an offer first"); return; }
+    offers[dealId] = { cash, tokens, note: $("dealNote").value.trim() };
+    if (!basket.includes(dealId)) basket = [...basket, dealId];
+    save(); document.querySelectorAll('.add[data-id="' + dealId + '"]').forEach(paint); renderBasket(); closeDeal(); bump();
+    toast("Offer added: " + offerText(offers[dealId]));
+  });
+
+  // basket
+  function toggle(id, src) {
+    const adding = !basket.includes(id);
+    basket = adding ? [...basket, id] : basket.filter(x => x !== id);
+    if (!adding) delete offers[id];
+    save(); document.querySelectorAll('.add[data-id="' + id + '"]').forEach(paint); renderBasket();
+    if (adding) { fly(src); toast("Added " + all[id].name); }
+  }
+  function totals() {
+    let cash = 0, tokens = 0, open = false;
+    basket.forEach(id => {
+      const o = offers[id], p = all[id];
+      if (o) { cash += o.cash; tokens += o.tokens; }
+      else if (hasPrice(p)) { if (p.pay === "tokens") tokens += p.price || 0; else cash += p.price || 0; tokens += p.tokens || 0; }
+      else open = true;
+    });
+    return { cash, tokens, open };
+  }
+  function renderBasket() {
+    const lines = $("lines"); lines.textContent = "";
+    basket.forEach(id => {
+      const p = all[id]; const li = el("li"); const img = el("img"); img.src = p.img; img.alt = "";
+      const t = el("div"); t.append(el("div", null, p.name));
+      const o = offers[id];
+      t.append(el("small", o ? "mine" : null, o ? "Your offer: " + offerText(o) : hasPrice(p) ? priceText(p) : "Make an offer"));
+      const acts = el("div", "acts"); acts.append(dealButton(id, true));
+      const rm = el("button", "rm", "Remove"); rm.type = "button"; rm.onclick = () => toggle(id); acts.append(rm);
+      li.append(img, t, acts); lines.append(li);
+    });
+    const tt = totals();
+    const sum = [tt.cash ? money(tt.cash) : "", tt.tokens ? tt.tokens + " tokens" : ""].filter(Boolean).join(" + ");
+    $("offer").value = basket.length ? (sum ? sum + (tt.open ? " + offer on the rest" : "") : "") : "";
+    $("emptyHint").hidden = basket.length > 0; $("count").textContent = basket.length; $("makeOrder").disabled = !basket.length; $("out").hidden = true;
+  }
+  $("orderForm").addEventListener("submit", e => {
+    e.preventDefault(); const f = new FormData(e.target);
+    const line = id => { const p = all[id], o = offers[id]; let s = "- " + p.name; if (hasPrice(p)) s += " | asking " + priceText(p); if (o) s += " | my offer " + offerText(o) + (o.note ? " (" + o.note + ")" : ""); return s; };
+    const text = ["Bruce's Locker order", "From: " + f.get("name") + (f.get("id") ? " #" + f.get("id") : ""), "Contact: " + (f.get("contact") || "-"), "Wants:",
+      ...basket.map(line), "Total offer: " + f.get("offer") + " (" + f.get("pay") + ")", f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
+    $("orderText").value = text; $("out").hidden = false; $("orderText").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  let tt;
+  function toast(msg) { let t = document.querySelector(".toast"); if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; t.hidden = false; t.classList.remove("in"); void t.offsetWidth; t.classList.add("in"); clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1900); }
+  async function copy(text, done, field) { try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { if (field) { field.focus(); field.select(); } toast("Select the text and copy it"); } }
+  $("copyOrder").onclick = () => copy($("orderText").value, "Copied. Send it to mobthemaster on Discord", $("orderText"));
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent, "Copied " + $(b.dataset.copy).textContent));
+
+  function lockScroll(on) { const l = window.__lenis; if (l) on ? l.stop() : l.start(); document.documentElement.classList.toggle("locked", on); }
+  const open = on => { if ($("drawer").classList.contains("on") === on) return; $("drawer").classList.toggle("on", on); $("scrim").classList.toggle("on", on); lockScroll(on); };
+  $("openBag").onclick = () => open(true); $("outroBag").onclick = () => open(true); $("closeBag").onclick = () => open(false); $("scrim").onclick = () => open(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDeal(); open(false); } });
+
+  const mt = $("motionToggle");
+  if (mt) { mt.textContent = calm ? "Turn animations on" : "Turn animations off"; mt.onclick = () => { try { localStorage.setItem("locker-calm", calm ? "0" : "1"); } catch (e) {} location.reload(); }; }
+
+  renderChips(); renderGrid(false); renderBasket();
+})();
