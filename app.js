@@ -364,4 +364,17 @@
     f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n"));
 
   renderChips(); renderGrid(false); renderBasket();
+
+  // auto-update: if a newer version is live than the one this browser cached, reload once onto it
+  (async () => {
+    try {
+      const mine = ((document.querySelector('script[src*="app.js?v="]') || {}).src || "").match(/v=(\d+)/);
+      const html = await (await fetch(location.pathname + "?fresh=" + Date.now(), { cache: "no-store" })).text();
+      const live = html.match(/app\.js\?v=(\d+)/);
+      if (mine && live && mine[1] !== live[1] && !sessionStorage.getItem("locker-upd-" + live[1])) {
+        sessionStorage.setItem("locker-upd-" + live[1], "1");
+        location.replace(location.pathname + "?v=" + live[1] + location.hash);
+      }
+    } catch (e) {}
+  })();
 })();
