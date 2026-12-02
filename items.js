@@ -1,5 +1,6 @@
 // Shop stock. price: cash number, or null for "Make an offer". tokens: extra token cost. featured: true shows it in Featured. pay: "cash" (tradable), "tokens" (bound) or "either".
 // Set sold: true when something sells.
+window.SHOP_BUSINESS = { id: "store-247", name: "24/7 East Vinewood", sub: "LTD Gasoline building on Mirror Park Blvd. Business #74, stocked and running.", price: 20000000, pay: "cash", img: "media/store-front.webp", sold: false };
 window.SHOP_CARS = [
   { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo wrap, carbon wing, green-stitch cabin. Plate CARNAGE", imgs: ["media/gt-front.webp", "media/gt-side.webp", "media/gt-rear.webp", "media/gt-cabin.webp"], price: 700000, pay: "cash", sold: false },
   { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G63. Lilac paint, red calipers, digital dash. Plate SMUZCK02", imgs: ["media/g-34.webp", "media/g-side.webp", "media/g-front.webp", "media/g-cabin.webp"], price: 455000, pay: "cash", sold: false },

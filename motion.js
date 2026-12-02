@@ -48,6 +48,23 @@
     .from(nav, { yPercent: -100, autoAlpha: 0, duration: 1.2 }, 0.4)
     .from("#scrollCue", { autoAlpha: 0, y: 12, duration: 1 }, 1.1);
 
+  // 24/7 store: 3D scene unfolds as you scroll, then follows the mouse
+  if (document.getElementById("estateScene")) {
+    const sats = gsap.utils.toArray(".e-sat");
+    const pinWide = matchMedia("(min-width: 901px)").matches;
+    const tl = gsap.timeline({ scrollTrigger: { trigger: ".estate", start: pinWide ? "top top" : "top 70%", end: pinWide ? "+=110%" : "bottom 60%", scrub: 1, pin: pinWide ? ".estate-pin" : false } });
+    tl.from("#estateScene", { rotationX: 58, rotationY: 0, rotationZ: -12, scale: 0.62, yPercent: 22, ease: "power2.out", duration: 1 }, 0)
+      .from(sats, { left: "30%", top: "20%", z: -60, autoAlpha: 0, scale: 0.7, ease: "power3.out", stagger: 0.06, duration: 0.8 }, 0.15)
+      .from("#estateCopy > *", { x: -70, autoAlpha: 0, ease: "power3.out", stagger: 0.07, duration: 0.6 }, 0.3)
+      .from(".estate-glow", { autoAlpha: 0, scale: 0.6, duration: 1 }, 0);
+    if (fine) {
+      const tilt = document.getElementById("estateTilt");
+      const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3" }), rx = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3" });
+      document.querySelector(".estate").addEventListener("pointermove", e => { ry((e.clientX / innerWidth - 0.5) * 16); rx((0.5 - e.clientY / innerHeight) * 10); });
+      document.querySelector(".estate").addEventListener("pointerleave", () => { ry(0); rx(0); });
+    }
+  }
+
   // hero shrinks into a framed card as you scroll
   const mm = gsap.matchMedia();
   mm.add({ wide: "(min-width: 760px)", narrow: "(max-width: 759px)" }, ctx => {

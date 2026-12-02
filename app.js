@@ -3,6 +3,8 @@
 (function () {
   const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
   const all = {};
+  const biz = window.SHOP_BUSINESS;
+  if (biz) all[biz.id] = { name: biz.name + " (business)", img: biz.img, price: biz.price, tokens: 0, pay: biz.pay, kind: "Business" };
   cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, tokens: c.tokens || 0, pay: c.pay, kind: "Car" });
   looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
   items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, tokens: i.tokens || 0, pay: i.pay, kind: i.cat });
@@ -49,6 +51,9 @@
     w.append(el("span", "price" + (hasPrice(p) ? "" : " offer"), priceText(p)), el("span", "pay " + payClass(p), payText(p)));
     return w;
   }
+
+  // business
+  if (biz && $("storeBtns")) $("storeBtns").append(addButton(biz.id), dealButton(biz.id));
 
   // garage: one pinned showcase per car, photos change as you scroll (motion.js) or by tapping the pager
   $("carCount").textContent = cars.length;
@@ -143,8 +148,8 @@
   // fly a picture of the item into the basket button
   function fly(src) {
     if (calm || !src) return;
-    const card = src.closest(".item, .feat, .fit, .showcase");
-    const pic = card && card.querySelector(".pic img, .art > img, video, .frame.on");
+    const card = src.closest(".item, .feat, .fit, .showcase, .estate");
+    const pic = card && card.querySelector(".pic img, .art > img, video, .frame.on, .e-main img");
     const bag = $("openBag");
     if (!pic) { bump(); return; }
     const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();
