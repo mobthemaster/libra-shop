@@ -1,12 +1,11 @@
 // Shop logic: renders cars, featured, fits and wardrobe, runs the basket and the negotiate box.
 // Animations live in motion.js; this file works on its own if the animation libraries fail to load.
 (function () {
-  const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
+  const cars = window.SHOP_CARS || [], items = window.SHOP_ITEMS || [];
   const all = {};
   const biz = window.SHOP_BUSINESS;
   if (biz) all[biz.id] = { name: biz.name + " · Business", img: biz.img, price: biz.price, tokens: 0, pay: biz.pay, kind: "Business" };
   cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, tokens: c.tokens || 0, pay: c.pay, kind: "Car" });
-  looks.forEach(l => all[l.id] = { name: l.name + " · Full fit", img: "media/" + l.media + ".jpg", price: null, tokens: 0, pay: "either", kind: "Full fit" });
   items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, tokens: i.tokens || 0, pay: i.pay, kind: i.cat });
   const $ = id => document.getElementById(id);
   let calm = false; try { calm = localStorage.getItem("locker-calm") === "1"; } catch (e) {}
@@ -89,23 +88,24 @@
     const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + media + ".jpg"; v.src = "media/" + media + ".mp4"; v.setAttribute("aria-label", label);
     if (io) io.observe(v); else v.autoplay = true; return v;
   }
-  items.filter(i => i.featured && !i.sold).forEach(i => {
-    const card = el("article", "feat");
-    const art = el("div", "art"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; art.append(el("div", "glow"), img);
-    if (i.look) { const seen = el("div", "seen"); seen.append(loopVideo(i.look, i.name + " worn in game"), el("span", null, "Worn in game")); art.append(seen); }
-    const info = el("div", "finfo");
-    const big = el("p", "big", priceText(all[i.id])); if (i.price) { big.dataset.count = i.price; if (i.tokens) big.dataset.suffix = " + " + i.tokens + " tokens"; }
-    info.append(el("p", "flag", "Featured"), el("h3", null, i.name), big, el("p", "sub", i.cat + " · " + payText(all[i.id])));
+  // featured: each piece gets a 3D photo scene like the 24/7 store
+  items.filter(i => i.featured && !i.sold).forEach((i, n) => {
+    const photos = i.photos || ["img/" + i.id + ".webp"];
+    const sec = el("section", "estate f3d" + (n % 2 ? " flip" : ""));
+    const pin = el("div", "estate-pin");
+    const stage = el("div", "estate-stage"), tilt = el("div", "estate-tilt"), scene = el("div", "estate-scene");
+    const main = el("div", "e-card e-main"); const mi = el("img"); mi.src = photos[0]; mi.alt = i.name; main.append(mi); scene.append(main);
+    ["e-a", "e-b", "e-c", "e-d"].forEach((k, j) => {
+      const src = photos[j + 1]; if (!src) return;
+      const c = el("div", "e-card e-sat " + k), bob = el("div", "bob"), im = el("img"); im.src = src; im.alt = ""; im.loading = "lazy"; bob.append(im); c.append(bob); scene.append(c);
+    });
+    tilt.append(scene); stage.append(tilt);
+    const copy = el("div", "wrap estate-copy");
+    const flag = el("p", "e-flag"); flag.append(el("span"), "Featured · " + i.cat);
+    const pr = el("p", "e-price", priceText(all[i.id])); if (i.price) { pr.dataset.count = i.price; if (i.tokens) pr.dataset.suffix = " + " + i.tokens + " tokens"; }
     const btns = el("div", "btns"); btns.append(addButton(i.id), dealButton(i.id));
-    info.append(btns); card.append(art, info); $("featured").append(card);
-  });
-
-  // fits
-  $("fitCount").textContent = looks.length;
-  looks.forEach(l => {
-    const f = el("article", "fit");
-    const cap = el("div", "cap"); const t = el("div"); t.append(el("strong", null, l.name), el("small", null, "Full fit · make an offer"));
-    cap.append(t, addButton(l.id, true)); f.append(loopVideo(l.media, l.name), cap); $("looks").append(f);
+    copy.append(flag, el("h2", "e-title", i.name), el("p", "e-sub", i.blurb || ""), pr, el("p", "e-offer", payText(all[i.id]) + " · open to offers"), btns);
+    pin.append(el("div", "estate-glow"), stage, copy); sec.append(pin); $("featured").append(sec);
   });
 
   // wardrobe
@@ -148,8 +148,8 @@
   // fly a picture of the item into the basket button
   function fly(src) {
     if (calm || !src) return;
-    const card = src.closest(".item, .feat, .fit, .showcase, .estate");
-    const pic = card && card.querySelector(".pic img, .art > img, video, .frame.on, .e-main img");
+    const card = src.closest(".item, .showcase, .estate");
+    const pic = card && card.querySelector(".pic img, .frame.on, .e-main img");
     const bag = document.getElementById("nav").classList.contains("tuck") || $("openBag").getBoundingClientRect().bottom < 0 ? $("tabBag") : $("openBag");
     if (!pic) { bump(); return; }
     const a = pic.getBoundingClientRect(), b = bag.getBoundingClientRect();
@@ -323,7 +323,7 @@
   const fromHash = (location.hash || "").slice(1);
   // home: category cards
   const stat = { business: biz ? biz.name + " · " + priceText(all[biz.id]) : "", garage: cars.length + " cars from " + priceText(all[cars.slice().sort((x, y) => x.price - y.price)[0].id]),
-    clothing: items.filter(i => !i.sold).length + " pieces and " + looks.length + " full fits" };
+    clothing: items.filter(i => !i.sold).length + " pieces, from masks to pets" };
   document.querySelectorAll("[data-stat]").forEach(s => { if (stat[s.dataset.stat]) s.textContent = stat[s.dataset.stat]; });
   document.querySelectorAll(".cat").forEach(c => {
     c.addEventListener("click", () => setTab(c.dataset.go, { scroll: true }));
@@ -345,7 +345,7 @@
     f.get("what") ? "Has: " + f.get("what") : "", f.get("swap") ? "Open to a swap from your locker" : ""].filter(Boolean).join("\n"));
 
   const pick = $("tPick"), picked = [];
-  const groups = [["Business", biz ? [biz] : []], ["Cars", cars], ["Full fits", looks.map(l => ({ id: l.id }))], ["Clothing and items", items.filter(i => !i.sold)]];
+  const groups = [["Business", biz ? [biz] : []], ["Cars", cars], ["Clothing and items", items.filter(i => !i.sold)]];
   groups.forEach(([label, list]) => {
     if (!list.length) return; const g = document.createElement("optgroup"); g.label = label;
     list.forEach(x => { const o = document.createElement("option"); o.value = x.id; o.textContent = all[x.id].name + (hasPrice(all[x.id]) ? " · " + priceText(all[x.id]) : ""); g.append(o); });

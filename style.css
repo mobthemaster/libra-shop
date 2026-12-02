@@ -494,3 +494,18 @@ html.static .e-sat .bob { animation: none; }
   .cat-media img, .cat-media video { filter: saturate(1) brightness(.8); transform: scale(1.04); }
 }
 @media (max-width: 560px) { .tab-home { width: 34px; height: 34px; } }
+
+/* ===== featured 3D scenes ===== */
+#featured { display: flex; flex-direction: column; }
+.f3d .estate-glow { background: radial-gradient(40% 45% at 68% 50%, rgba(91,120,255,.26), transparent 70%), radial-gradient(35% 40% at 78% 62%, rgba(199,120,255,.22), transparent 70%); }
+.f3d.flip .estate-glow { background: radial-gradient(40% 45% at 32% 50%, rgba(199,90,255,.26), transparent 70%), radial-gradient(35% 40% at 22% 62%, rgba(91,120,255,.2), transparent 70%); }
+.f3d .e-flag span { background: var(--accent); box-shadow: none; animation: none; }
+.f3d .e-title { font-size: clamp(40px, 5.6vw, 88px); }
+@media (min-width: 901px) {
+  .f3d.flip .estate-pin { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  .f3d.flip .estate-stage { grid-column: 1; }
+  .f3d.flip .estate-copy { grid-column: 2; padding-left: 20px; padding-right: max(max(20px, env(safe-area-inset-right, 0px)), calc((100vw - 1280px) / 2 + 20px)); }
+}
+
+.f3d .estate-pin { padding-top: 120px; }
+@media (max-width: 900px) { .f3d .estate-pin { padding-top: 90px; } }

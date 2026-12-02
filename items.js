@@ -5,13 +5,6 @@ window.SHOP_CARS = [
   { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo wrap, carbon wing, green-stitch cabin. Plate CARNAGE", imgs: ["media/gt-front.webp", "media/gt-side.webp", "media/gt-rear.webp", "media/gt-cabin.webp"], price: 700000, pay: "cash", sold: false },
   { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G63. Lilac paint, red calipers, digital dash. Plate SMUZCK02", imgs: ["media/g-34.webp", "media/g-side.webp", "media/g-front.webp", "media/g-cabin.webp"], price: 455000, pay: "cash", sold: false },
 ];
-window.SHOP_LOOKS = [
-  { id: "fit-bubbles", name: "Bubble Trail Fit", media: "look-bubbles" },
-  { id: "fit-track", name: "Purple Monogram Tracksuit", media: "look-track" },
-  { id: "fit-glow", name: "Glow Hood", media: "look-glow" },
-  { id: "fit-red", name: "Red Sleeve Jacket Fit", media: "look-red" },
-  { id: "fit-panda", name: "Panda Bandana Fit", media: "look-animal" },
-];
 window.SHOP_ITEMS = [
   { id: "bubbles-trail", name: "Bubbles Character Trail", cat: "Trails", qty: 1, price: 900000, pay: "cash", sold: false },
   { id: "toxic-balaclava", name: "Cyber Scale Mask", cat: "Masks", qty: 1, price: 1200000, pay: "cash", sold: false },
@@ -44,13 +37,13 @@ window.SHOP_ITEMS = [
   { id: "glow-strip", name: "Glow strip", cat: "Accessories", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false },
   { id: "white-balaclava", name: "White pattern balaclava", cat: "Masks", qty: 1, price: 140000, pay: "cash", sold: false },
   { id: "cat-mask", name: "Black cat mask", cat: "Masks", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false },
-  { id: "lv-pants", name: "Radiant LV Pants", cat: "Clothing", qty: 1, price: 10000000, tokens: 10, pay: "cash", sold: false, featured: true, look: "look-red" },
+  { id: "lv-pants", name: "Radiant LV Pants", cat: "Clothing", qty: 1, price: 10000000, tokens: 10, pay: "cash", sold: false, featured: true, blurb: "Blue monogram print that glows in the dark.", photos: ["media/pants-front.webp", "media/pants-glow.webp", "media/pants-back.webp", "media/pants-day.webp", "media/pants-full.webp"] },
   { id: "boombox", name: "Radio", cat: "Gear", qty: 1, price: null, tokens: 150, pay: "tokens", sold: false },
   { id: "hoverboard", name: "Red hoverboard", cat: "Gear", qty: 1, price: null, tokens: 75, pay: "tokens", sold: false },
   { id: "panda-hat", name: "Panda hat", cat: "Hats", qty: 1, price: 450000, pay: "cash", sold: false, worn: true },
   { id: "pink-grill", name: "Magma Baby Glasses", cat: "Accessories", qty: 1, price: 500000, pay: "cash", sold: false, worn: true },
   { id: "white-sneakers", name: "White sneakers", cat: "Shoes", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false, worn: true },
-  { id: "purple-glow-mask", name: "Skull Emissive Mask", cat: "Masks", qty: 1, price: 5000000, pay: "cash", sold: false, featured: true, worn: true, look: "look-glow" },
+  { id: "purple-glow-mask", name: "Skull Emissive Mask", cat: "Masks", qty: 1, price: 5000000, pay: "cash", sold: false, featured: true, worn: true, blurb: "Tight skull mask that glows purple, day or night.", photos: ["media/mask-close.webp", "media/mask-city.webp", "media/mask-face.webp", "img/purple-glow-mask.webp", "media/pants-full.webp"] },
   { id: "white-gloves", name: "White gloves", cat: "Accessories", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false, worn: true },
   { id: "strap-tee", name: "Black tee with orange strap", cat: "Clothing", qty: 1, price: null, pay: "cash", sold: false, worn: true },
   { id: "dragon-pet", name: "Black dragon pet", cat: "Pets", qty: 1, price: 760000, pay: "cash", sold: false, worn: true },

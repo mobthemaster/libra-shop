@@ -48,22 +48,23 @@
     .from(nav, { yPercent: -100, autoAlpha: 0, duration: 1.2 }, 0.4)
     .from("#scrollCue", { autoAlpha: 0, y: 12, duration: 1 }, 1.1);
 
-  // 24/7 store: 3D scene unfolds as you scroll, then follows the mouse
-  if (document.getElementById("estateScene")) {
-    const sats = gsap.utils.toArray(".e-sat");
-    const pinWide = matchMedia("(min-width: 901px)").matches;
-    const tl = gsap.timeline({ scrollTrigger: { trigger: ".estate", start: pinWide ? "top top" : "top 70%", end: pinWide ? "+=65%" : "bottom 60%", scrub: 0.6, pin: pinWide ? ".estate-pin" : false } });
-    tl.from("#estateScene", { rotationX: 58, rotationY: 0, rotationZ: -12, scale: 0.62, yPercent: 22, ease: "power2.out", duration: 1 }, 0)
+  // 3D photo scenes (24/7 store, featured pieces): unfold as you scroll, then follow the mouse
+  gsap.utils.toArray(".estate").forEach(sec => {
+    const scene = sec.querySelector(".estate-scene"), sats = sec.querySelectorAll(".e-sat"), copy = sec.querySelectorAll(".estate-copy > *");
+    const wide = matchMedia("(min-width: 901px)").matches;
+    const flip = sec.classList.contains("flip") ? -1 : 1;
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: wide ? "top top" : "top 70%", end: wide ? "+=65%" : "bottom 60%", scrub: 0.6, pin: wide ? sec.querySelector(".estate-pin") : false } })
+      .from(scene, { rotationX: 58, rotationY: 0, rotationZ: -12 * flip, scale: 0.62, yPercent: 22, ease: "power2.out", duration: 1 }, 0)
       .from(sats, { left: "30%", top: "20%", z: -60, autoAlpha: 0, scale: 0.7, ease: "power3.out", stagger: 0.06, duration: 0.8 }, 0.15)
-      .from("#estateCopy > *", { x: -70, autoAlpha: 0, ease: "power3.out", stagger: 0.07, duration: 0.6 }, 0.3)
-      .from(".estate-glow", { autoAlpha: 0, scale: 0.6, duration: 1 }, 0);
+      .from(copy, { x: -70 * flip, autoAlpha: 0, ease: "power3.out", stagger: 0.07, duration: 0.6 }, 0.3)
+      .from(sec.querySelector(".estate-glow"), { autoAlpha: 0, scale: 0.6, duration: 1 }, 0);
     if (fine) {
-      const tilt = document.getElementById("estateTilt");
+      const tilt = sec.querySelector(".estate-tilt");
       const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3" }), rx = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3" });
-      document.querySelector(".estate").addEventListener("pointermove", e => { ry((e.clientX / innerWidth - 0.5) * 16); rx((0.5 - e.clientY / innerHeight) * 10); });
-      document.querySelector(".estate").addEventListener("pointerleave", () => { ry(0); rx(0); });
+      sec.addEventListener("pointermove", e => { ry((e.clientX / innerWidth - 0.5) * 16); rx((0.5 - e.clientY / innerHeight) * 10); });
+      sec.addEventListener("pointerleave", () => { ry(0); rx(0); });
     }
-  }
+  });
 
   // hero shrinks into a framed card as you scroll
   const mm = gsap.matchMedia();
@@ -116,32 +117,6 @@
       const o = { v: 0 };
       gsap.to(o, { v: to, duration: 1.8, ease: "power3.out", onUpdate: () => elm.textContent = fmt(o.v) + suffix, onComplete: () => elm.textContent = final });
     } });
-  });
-
-  // featured: rise in, tilt toward the cursor, light follows the pointer
-  gsap.from(".feat", { y: 90, rotateX: 10, autoAlpha: 0, duration: 1.5, stagger: 0.14, ease, transformPerspective: 1200, scrollTrigger: { trigger: "#featured", start: "top 82%", once: true } });
-  gsap.utils.toArray(".feat .art > img").forEach(img => gsap.fromTo(img, { yPercent: 14 }, { yPercent: -14, ease: "none", scrollTrigger: { trigger: img, start: "top bottom", end: "bottom top", scrub: true } }));
-  if (fine) document.querySelectorAll(".feat").forEach(card => {
-    const rx = gsap.quickTo(card, "rotationX", { duration: 0.6, ease: "power3" }), ry = gsap.quickTo(card, "rotationY", { duration: 0.6, ease: "power3" });
-    gsap.set(card, { transformPerspective: 1100 });
-    card.addEventListener("pointermove", e => {
-      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      rx((0.5 - y) * 7); ry((x - 0.5) * 9);
-      card.style.setProperty("--mx", x * 100 + "%"); card.style.setProperty("--my", y * 100 + "%");
-    });
-    card.addEventListener("pointerleave", () => { rx(0); ry(0); });
-  });
-
-  // fits: sideways scroll on wide screens
-  mm.add("(min-width: 901px)", () => {
-    const strip = document.getElementById("looks");
-    const dist = () => Math.max(0, strip.scrollWidth - strip.parentElement.clientWidth);
-    const tw = gsap.to(strip, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#fits", pin: ".fits-pin", start: "top top", end: () => "+=" + (dist() + innerHeight * 0.1), scrub: 0.5, invalidateOnRefresh: true } });
-    gsap.from(".fit", { y: 80, autoAlpha: 0, duration: 1.2, stagger: 0.08, ease, scrollTrigger: { trigger: "#fits", start: "top 70%", once: true } });
-    return () => tw.kill();
-  });
-  mm.add("(max-width: 900px)", () => {
-    gsap.from(".fit", { x: 60, autoAlpha: 0, duration: 1.1, stagger: 0.08, ease, scrollTrigger: { trigger: "#fits", start: "top 75%", once: true } });
   });
 
   // wardrobe cards cascade in as they come into view (IntersectionObserver: never leaves a card stuck hidden)
