@@ -69,11 +69,16 @@ section.block { padding-block: 88px 8px; }
 .count { font-family: var(--display); font-weight: 500; font-stretch: 100%; color: var(--muted); font-size: .45em; vertical-align: top; margin-left: 8px; letter-spacing: 0; }
 
 /* garage */
-.garage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+.garage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .lot { position: relative; border-radius: 22px; overflow: hidden; background: var(--raise); border: 1px solid var(--line); display: flex; flex-direction: column; }
-.lot .shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; max-width: 100%; }
+.lot .shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; max-width: 100%; }
 .lot .shot img, .lot .shot video { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .lot:hover .shot img, .lot:hover .shot video { transform: scale(1.03); }
+.thumbs { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 1; }
+.thumb { width: 54px; height: 36px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid rgba(255,255,255,.25); background: #000; cursor: pointer; opacity: .75; transition: opacity .2s, border-color .2s; }
+.thumb:hover { opacity: 1; }
+.thumb[aria-pressed="true"] { border-color: var(--fg); opacity: 1; }
+.lot .shot .thumb img { width: 100%; height: 100%; object-fit: cover; transform: none; }
 .lot .shot.render { background: radial-gradient(70% 70% at 50% 60%, #2a2c36, #121318); display: grid; place-items: center; }
 .lot .shot.render img { width: 84%; height: auto; object-fit: contain; -webkit-mask-image: radial-gradient(62% 62% at 50% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(62% 62% at 50% 52%, #000 55%, transparent 100%); }
 .lot .info { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
@@ -265,7 +270,7 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
 (function () {
   const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
   const all = {};
-  cars.forEach(c => all[c.id] = { name: c.name, img: c.img, price: c.price, pay: c.pay, kind: "Car" });
+  cars.forEach(c => all[c.id] = { name: c.name, img: c.imgs[0], price: c.price, pay: c.pay, kind: "Car" });
   looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, pay: "either", kind: "Full fit" });
   items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, pay: i.pay, kind: i.cat });
   const $ = id => document.getElementById(id);
@@ -296,11 +301,16 @@ label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--m
   $("carCount").textContent = cars.length;
   cars.forEach(c => {
     const lot = el("article", "lot" + (c.sold ? " sold" : ""));
-    const shot = el("div", "shot" + (c.render ? " render" : ""));
-    if (c.video) {
-      const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.poster = c.img; v.src = c.video; v.setAttribute("aria-label", c.name);
-      shot.append(v);
-    } else { const i = el("img"); i.src = c.img; i.alt = c.name; i.loading = "lazy"; shot.append(i); }
+    const shot = el("div", "shot");
+    const main = el("img"); main.src = c.imgs[0]; main.alt = c.name; shot.append(main);
+    const thumbs = el("div", "thumbs");
+    c.imgs.forEach((src, n) => {
+      const t = el("button", "thumb"); t.type = "button"; t.setAttribute("aria-label", "Photo " + (n + 1) + " of " + c.name); t.setAttribute("aria-pressed", String(n === 0));
+      const ti = el("img"); ti.src = src; ti.alt = ""; ti.loading = "lazy"; t.append(ti);
+      t.onclick = () => { main.src = src; thumbs.querySelectorAll(".thumb").forEach(x => x.setAttribute("aria-pressed", String(x === t))); };
+      thumbs.append(t);
+    });
+    shot.append(thumbs);
     const info = el("div", "info");
     const parts = c.name.split(" ");
     info.append(el("p", "make", parts[0]), el("h3", null, parts.slice(1).join(" ")), el("p", "sub", c.sub));

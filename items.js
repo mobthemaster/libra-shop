@@ -1,8 +1,8 @@
 // Shop stock. price: number, or null for "Make an offer". pay: "cash" (tradable), "tokens" (bound) or "either".
 // Set sold: true when something sells.
 window.SHOP_CARS = [
-  { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo livery, carbon wing", img: "media/gtbs-crew.jpg", price: null, pay: "either", sold: false },
-  { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G-Wagon. Plate SMUZCK02", img: "media/r-grizzly.webp", render: true, price: null, pay: "either", sold: false },
+  { id: "gt-black-series", name: "Benefactor GT Black Series", sub: "Camo wrap, carbon wing, green-stitch cabin. Plate CARNAGE", imgs: ["media/gt-front.webp", "media/gt-side.webp", "media/gt-rear.webp", "media/gt-cabin.webp"], price: null, pay: "either", sold: false },
+  { id: "grizzly", name: "Benefactor Grizzly 4x4XX", sub: "The G-Wagon. Lilac paint, red calipers, digital dash. Plate SMUZCK02", imgs: ["media/g-34.webp", "media/g-side.webp", "media/g-front.webp", "media/g-cabin.webp"], price: null, pay: "either", sold: false },
 ];
 window.SHOP_LOOKS = [
   { id: "fit-bubbles", name: "Bubble Trail Fit", media: "look-bubbles" },
