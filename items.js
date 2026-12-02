@@ -29,7 +29,6 @@ window.SHOP_ITEMS = [
   { id: "bucket-hat", name: "Bucket hat with bandana", cat: "Hats", qty: 1, price: null, pay: "either", sold: false },
   { id: "hamster-pet", name: "Hamster pet", cat: "Pets", qty: 1, price: null, pay: "either", sold: false },
   { id: "white-fur-mask", name: "White fur mask", cat: "Masks", qty: 1, price: null, pay: "either", sold: false },
-  { id: "graphic-longsleeve", name: "Black graphic long sleeve", cat: "Clothing", qty: 1, price: null, pay: "either", sold: false },
   { id: "no-love", name: "No Love", cat: "Accessories", qty: 1, price: null, pay: "cash", sold: false },
   { id: "owl-wings", name: "Owl wings", cat: "Pets", qty: 1, price: null, pay: "either", sold: false },
   { id: "purple-track-jacket", name: "Purple monogram track jacket", cat: "Clothing", qty: 1, price: null, pay: "either", sold: false },
