@@ -54,7 +54,7 @@ window.SHOP_ITEMS = [
   { id: "strap-tee", name: "Black tee with orange strap", cat: "Clothing", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false, worn: true },
   { id: "dragon-pet", name: "Black dragon pet", cat: "Pets", qty: 1, price: 760000, pay: "cash", sold: false, worn: true },
   { id: "iced-belt", name: "Rolex Watch", cat: "Accessories", qty: 1, price: 900000, pay: "cash", sold: false, worn: true },
-  { id: "pink-purse", name: "Pink chain purse", cat: "Accessories", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false, worn: true },
+  { id: "pink-purse", name: "Pink chain purse", cat: "Accessories", qty: 1, price: 1000000, tokens: 20, pay: "cash", sold: false, worn: true },
   { id: "black-pants", name: "Saggy Pants", cat: "Clothing", qty: 1, price: 430000, pay: "cash", sold: false, worn: true },
   { id: "holo-bag", name: "Holo bag", cat: "Accessories", qty: 1, price: 75000, tokens: 15, pay: "cash", sold: false, worn: true },
   { id: "green-vine", name: "Wrapped Tail", cat: "Accessories", qty: 1, price: 800000, pay: "cash", sold: false, worn: true },
