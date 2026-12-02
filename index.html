@@ -4,364 +4,380 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bruce's Locker</title>
-<meta name="description" content="Everything Playboy Bruce (#7763) owns on Libra RP, for sale for in-game cash or tokens.">
+<meta name="description" content="Playboy Bruce's Libra RP garage and wardrobe. Cars, fits and rare items for in-game cash or tokens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: white storefront, dark product tiles like the in-game inventory, one cash-green accent, basket on the side (bottom sheet on phones). */
+/* Layout: night showroom. Full-bleed car film up top, garage as two big lots, fits as a film strip, wardrobe as a quiet grid. One lilac accent. Dark only, on purpose. */
 :root {
-  --bg: #fbfbfa;
-  --surface: #ffffff;
-  --tile: #1b1d24;
-  --fg: #15161a;
-  --muted: #6b6e78;
-  --line: #e6e6e3;
-  --accent: #0e7a5a;
-  --accent-ink: #ffffff;
-  --accent-soft: #e5f3ee;
-  --token: #6a4ff0;
-  --token-soft: #eeebfe;
+  --bg: #0b0b0e;
+  --raise: #131318;
+  --tile: #1c1e26;
+  --line: rgba(255,255,255,.08);
+  --fg: #f3f1ee;
+  --muted: #8f8f9a;
+  --accent: #c7b8ff;
+  --accent-ink: #120d26;
+  --cash: #7fe0b5;
+  --token: #c7b8ff;
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1013; --surface: #17181d; --tile: #1f2129; --fg: #f1f1ee; --muted: #9a9daa;
-    --line: #2a2c34; --accent: #3fcf9b; --accent-ink: #06231a; --accent-soft: #143127;
-    --token: #a594ff; --token-soft: #262046; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1013; --surface: #17181d; --tile: #1f2129; --fg: #f1f1ee; --muted: #9a9daa;
-  --line: #2a2c34; --accent: #3fcf9b; --accent-ink: #06231a; --accent-soft: #143127;
-  --token: #a594ff; --token-soft: #262046; color-scheme: dark;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-body {
-  margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body);
-  -webkit-font-smoothing: antialiased;
-}
-img { max-width: 100%; display: block; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+img, video { max-width: 100%; display: block; }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wrap {
-  max-width: 1240px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-/* header */
-.top { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px; }
-.brand { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: 20px; letter-spacing: -0.01em; }
-.brand small { font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--muted); margin-left: 8px; letter-spacing: 0; }
-.basket-btn {
-  display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface);
-  border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px;
-}
-.basket-btn b { background: var(--accent); color: var(--accent-ink); border-radius: 999px; min-width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: 12px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+/* nav */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 30; padding-top: env(safe-area-inset-top, 0px); transition: background .3s var(--ease), border-color .3s; border-bottom: 1px solid transparent; }
+.nav.solid { background: rgba(11,11,14,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.logo { font-family: var(--display); font-weight: 800; font-stretch: 125%; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.links { display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+.links a { text-decoration: none; transition: color .2s; }
+.links a:hover { color: var(--fg); }
+.bag { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 999px; padding: 8px 8px 8px 16px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.bag b { background: var(--accent); color: var(--accent-ink); border-radius: 999px; min-width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; padding: 0 7px; font-variant-numeric: tabular-nums; }
 
 /* hero */
-.hero { padding-block: 48px 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: end; }
-.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
-h1 { font-family: var(--display); font-weight: 900; font-stretch: 118%; font-size: clamp(40px, 6.4vw, 76px); line-height: 0.92; letter-spacing: -0.03em; margin: 0 0 18px; text-wrap: balance; }
-.lede { font-size: 18px; color: var(--muted); max-width: 44ch; margin: 0 0 22px; }
-.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.facts li { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500; background: var(--surface); }
-.facts li strong { font-variant-numeric: tabular-nums; }
-.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.looks figure { margin: 0; border-radius: 14px; overflow: hidden; background: var(--tile); aspect-ratio: 4 / 5; max-width: 100%; }
-.looks img { width: 100%; height: 100%; object-fit: cover; }
-.looks figure:nth-child(even) { transform: translateY(18px); }
+.hero { position: relative; min-height: min(86vh, 820px); display: flex; align-items: flex-end; overflow: hidden; isolation: isolate; }
+.hero video, .hero .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(11,11,14,.55) 0%, rgba(11,11,14,0) 30%, rgba(11,11,14,.2) 55%, var(--bg) 100%), radial-gradient(120% 80% at 0% 100%, rgba(11,11,14,.85), transparent 60%); }
+.hero .wrap { width: 100%; padding-block: 140px 56px; }
+.kicker { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+h1 { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: clamp(44px, 9vw, 128px); line-height: .86; letter-spacing: -.02em; margin: 0 0 22px; }
+.hero p.sub { font-size: clamp(16px, 1.6vw, 19px); color: rgba(243,241,238,.78); max-width: 42ch; margin: 0 0 30px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 13px 22px; font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform .2s var(--ease), background .2s, color .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn.solid { background: var(--fg); color: var(--bg); }
+.btn.ghost { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.04); backdrop-filter: blur(8px); }
 
-/* steps */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-block: 34px 8px; padding-inline: 0; margin: 0; list-style: none; counter-reset: s; }
-.steps li { counter-increment: s; border-top: 2px solid var(--fg); padding-top: 12px; font-size: 15px; color: var(--muted); }
-.steps li::before { content: counter(s); display: block; font-family: var(--display); font-weight: 800; font-size: 13px; color: var(--fg); margin-bottom: 4px; }
-.steps li strong { color: var(--fg); display: block; font-weight: 700; }
+/* sections */
+section.block { padding-block: 88px 8px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 32px; flex-wrap: wrap; }
+.head h2 { font-family: var(--display); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: clamp(28px, 4vw, 48px); line-height: .95; letter-spacing: -.01em; margin: 0; }
+.head p { margin: 0; color: var(--muted); max-width: 40ch; font-size: 15px; }
+.count { font-family: var(--display); font-weight: 500; font-stretch: 100%; color: var(--muted); font-size: .45em; vertical-align: top; margin-left: 8px; letter-spacing: 0; }
 
-/* toolbar */
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 28px 18px; }
-.search { flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; max-width: 100%; scrollbar-width: none; }
-.chip { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.chip span { color: var(--muted); font-weight: 500; margin-left: 4px; font-variant-numeric: tabular-nums; }
-.chip[aria-pressed="true"] span { color: inherit; opacity: 0.7; }
+/* garage */
+.garage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+.lot { position: relative; border-radius: 22px; overflow: hidden; background: var(--raise); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.lot .shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; max-width: 100%; }
+.lot .shot img, .lot .shot video { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.lot:hover .shot img, .lot:hover .shot video { transform: scale(1.03); }
+.lot .shot.render { background: radial-gradient(70% 70% at 50% 60%, #2a2c36, #121318); display: grid; place-items: center; }
+.lot .shot.render img { width: 84%; height: auto; object-fit: contain; -webkit-mask-image: radial-gradient(62% 62% at 50% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(62% 62% at 50% 52%, #000 55%, transparent 100%); }
+.lot .info { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.lot .make { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lot h3 { font-family: var(--display); font-weight: 800; font-stretch: 115%; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.02; margin: 0; text-transform: uppercase; }
+.lot .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; }
+.lot .sub { color: var(--muted); margin: 0; font-size: 15px; }
 
-/* grid */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; padding-bottom: 64px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-.card .pic { background: var(--tile); aspect-ratio: 11 / 9; display: grid; place-items: center; position: relative; }
-.card .pic img { width: 100%; height: 100%; object-fit: cover; }
-.card .qty { position: absolute; right: 10px; bottom: 8px; color: #fff; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.45); border-radius: 6px; padding: 1px 7px; font-variant-numeric: tabular-nums; }
-.card .tag { position: absolute; left: 10px; top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,.14); border-radius: 6px; padding: 2px 7px; }
-.card .body { padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.card h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.25; }
-.meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: auto; }
-.price { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
-.price.offer { color: var(--muted); font-weight: 600; }
-.pay { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 7px; text-transform: uppercase; letter-spacing: 0.05em; }
-.pay.cash { background: var(--accent-soft); color: var(--accent); }
-.pay.tokens { background: var(--token-soft); color: var(--token); }
-.pay.either { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-.add { border: 1px solid var(--fg); background: transparent; border-radius: 10px; padding: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
-.add:hover { background: var(--fg); color: var(--bg); }
-.add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.card.sold { opacity: .5; }
-.card.sold .add { pointer-events: none; }
-.empty { grid-column: 1 / -1; color: var(--muted); padding: 40px 0; text-align: center; }
+/* price bits */
+.meta { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.price { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+.price.offer { color: var(--muted); font-weight: 500; }
+.pay { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pay.cash { color: var(--cash); }
+.pay.tokens { color: var(--token); }
+.pay.either { color: var(--muted); }
+.add { border: 1px solid rgba(255,255,255,.22); background: transparent; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.add:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.add[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.plus { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; font-size: 20px; line-height: 1; flex: none; }
 
-/* basket */
-.basket { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 110px); overflow: auto; }
-.basket h2 { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: 22px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
-.basket .close { display: none; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); }
-.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.lines li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
-.lines img { width: 44px; height: 36px; object-fit: cover; border-radius: 8px; background: var(--tile); }
-.lines button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; text-decoration: underline; }
+/* fits */
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.fit { scroll-snap-align: start; position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--tile); max-width: 100%; }
+.fit video { width: 100%; height: 100%; object-fit: cover; }
+.fit::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.8)); pointer-events: none; }
+.fit .cap { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.fit .cap strong { font-size: 15px; line-height: 1.2; display: block; }
+.fit .cap small { display: block; color: rgba(255,255,255,.6); font-size: 12px; font-weight: 500; }
+.fit .add { background: rgba(255,255,255,.12); backdrop-filter: blur(8px); border-color: rgba(255,255,255,.2); }
+
+/* wardrobe */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+.search { flex: 1 1 240px; min-width: 0; background: var(--raise); border: 1px solid var(--line); border-radius: 999px; padding: 11px 18px; font-size: 15px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.chip { flex: none; border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 14px; font-size: 14px; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
+.chip:hover { color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.item { display: flex; flex-direction: column; gap: 12px; }
+.item .pic { position: relative; aspect-ratio: 1; border-radius: 18px; background: radial-gradient(80% 80% at 50% 45%, #262833, var(--tile) 70%); display: grid; place-items: center; overflow: hidden; transition: transform .35s var(--ease); max-width: 100%; }
+.item:hover .pic { transform: translateY(-3px); }
+.item .pic img { width: 82%; height: auto; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+.item .badge { position: absolute; top: 12px; left: 12px; font-size: 11px; color: rgba(255,255,255,.55); letter-spacing: .06em; }
+.item .qty { position: absolute; top: 12px; right: 12px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+.item .line1 { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.item .line1 > div { min-width: 0; }
+.item h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.sold { opacity: .4; pointer-events: none; }
+.empty { grid-column: 1 / -1; color: var(--muted); padding: 48px 0; text-align: center; }
+
+/* how */
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.how li { counter-increment: s; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 15px; }
+.how li::before { content: "0" counter(s); display: block; font-family: var(--display); font-stretch: 125%; font-weight: 800; color: var(--accent); font-size: 13px; letter-spacing: .1em; margin-bottom: 10px; }
+.how strong { display: block; color: var(--fg); font-size: 17px; margin-bottom: 4px; }
+
+footer { margin-top: 96px; border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 28px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+
+/* drawer */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 50; background: var(--raise); border-left: 1px solid var(--line); transform: translateX(102%); visibility: hidden; transition: transform .4s var(--ease), visibility 0s .4s; display: flex; flex-direction: column; padding: calc(22px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 24px; gap: 18px; overflow-y: auto; }
+.drawer.on { transform: none; visibility: visible; transition: transform .4s var(--ease); }
+.drawer h2 { font-family: var(--display); font-weight: 800; font-stretch: 125%; text-transform: uppercase; font-size: 22px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+.x { border: 0; background: rgba(255,255,255,.08); border-radius: 999px; width: 36px; height: 36px; font-size: 20px; cursor: pointer; }
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.lines li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
+.lines img { width: 52px; height: 52px; object-fit: cover; border-radius: 12px; background: var(--tile); }
+.lines small { color: var(--muted); font-size: 12px; }
+.lines button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; }
+.lines button:hover { color: var(--fg); }
 .hint { color: var(--muted); font-size: 14px; margin: 0; }
-form { display: flex; flex-direction: column; gap: 10px; }
-label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
-input, select, textarea { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 11px; font-size: 15px; width: 100%; min-width: 0; }
-.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
-.primary:disabled { opacity: .45; cursor: not-allowed; }
-.out { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
-.out textarea { font-size: 13px; min-height: 120px; resize: vertical; }
-.contact { display: flex; flex-direction: column; gap: 8px; }
-.contact div { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+form { display: flex; flex-direction: column; gap: 12px; }
+label { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+.drawer input, .drawer select, .drawer textarea { border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 13px; font-size: 15px; width: 100%; min-width: 0; color: var(--fg); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.go { background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 14px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.go:disabled { opacity: .35; cursor: not-allowed; }
+.out { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.out textarea { font-size: 13px; min-height: 130px; resize: vertical; }
+.contact { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.contact div { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; background: var(--bg); border-radius: 12px; padding: 10px 12px; }
 .contact span { color: var(--muted); }
-.contact strong { user-select: all; font-variant-numeric: tabular-nums; }
-.copy { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; z-index: 60; }
-.mobile-bar { display: none; }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-footer .wrap { padding-block: 22px; }
+.contact strong { user-select: all; font-weight: 600; font-variant-numeric: tabular-nums; }
+.copy { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); text-align: center; }
 
-@media (max-width: 960px) {
-  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 32px 12px; gap: 28px; }
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .basket { position: fixed; inset: auto 0 0 0; top: auto; max-height: 88vh; border-radius: 20px 20px 0 0; z-index: 50; transform: translateY(105%); transition: transform .25s ease; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(0,0,0,.18); }
-  .basket.open { transform: none; }
-  .basket .close { display: block; }
-  .mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); }
-  .mobile-bar .primary { flex: 1; }
-  body { padding-bottom: 76px; }
+@media (max-width: 900px) {
+  .links { display: none; }
+  .garage { grid-template-columns: minmax(0, 1fr); }
+  .how { grid-template-columns: minmax(0, 1fr); }
+  section.block { padding-block: 64px 4px; }
 }
 @media (max-width: 560px) {
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .looks { gap: 6px; }
-  .brand small { display: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .strip { grid-auto-columns: 70%; }
+  .hero .wrap { padding-block: 120px 40px; }
+  .item .pic { border-radius: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
 
-<header class="top">
+<nav class="nav" id="nav">
   <div class="wrap">
-    <div class="brand">Bruce's Locker <small>Libra RP · #7763</small></div>
-    <button class="basket-btn" id="openBasket" type="button">Basket <b id="count">0</b></button>
+    <a class="logo" href="#top">Bruce's Locker</a>
+    <div class="links"><a href="#garage">Garage</a><a href="#fits">Fits</a><a href="#wardrobe">Wardrobe</a><a href="#how">How to buy</a></div>
+    <button class="bag" id="openBag" type="button">Basket <b id="count">0</b></button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img class="poster" src="media/gtbs-drive.jpg" alt="">
+  <video id="heroVid" src="media/gtbs-drive.mp4" poster="media/gtbs-drive.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+  <div class="wrap">
+    <p class="kicker">Libra RP · Playboy Bruce #7763</p>
+    <h1>The<br>Locker</h1>
+    <p class="sub">My garage and wardrobe, up for sale. Cars, full fits, pets and rare pieces. Pay in cash, or tokens for bound items.</p>
+    <div class="ctas"><a class="btn solid" href="#garage">See the cars</a><a class="btn ghost" href="#wardrobe">Shop the wardrobe</a></div>
   </div>
 </header>
 
 <main>
-  <section class="wrap hero">
-    <div>
-      <p class="eyebrow">Libra RP stash sale</p>
-      <h1>Everything I own. Make an offer.</h1>
-      <p class="lede">Masks, pets, wings, drip, weapons and gear from Playboy Bruce's inventory. Pay with in-game cash, or tokens for bound items.</p>
-      <ul class="facts">
-        <li><strong id="factItems">0</strong> items</li>
-        <li>Cash or tokens</li>
-        <li>Meet up in city</li>
-      </ul>
-    </div>
-    <div class="looks" aria-label="Outfits built from items in this shop">
-      <figure><img src="img/look-bunny.webp" alt="Bunny mask with owl wings and blue monogram pants" width="560" height="700"></figure>
-      <figure><img src="img/look-owl.webp" alt="Purple monogram track jacket with owl wings" width="560" height="700"></figure>
-      <figure><img src="img/look-panda.webp" alt="Panda hat with white bandana and blue monogram pants" width="560" height="700"></figure>
-      <figure><img src="img/look-tiedye.webp" alt="Tie-dye balaclava outfit" width="560" height="700"></figure>
-    </div>
+  <section class="block wrap" id="garage">
+    <div class="head"><h2>Garage<span class="count" id="carCount"></span></h2><p>Make an offer. Cash or tokens.</p></div>
+    <div class="garage" id="cars"></div>
   </section>
 
-  <section class="wrap">
-    <ol class="steps">
-      <li><strong>Add what you want</strong>Tap Add on any item. No limit.</li>
+  <section class="block wrap" id="fits">
+    <div class="head"><h2>Full fits<span class="count" id="fitCount"></span></h2><p>Buy the whole look in one go, or pick single pieces below.</p></div>
+    <div class="strip" id="looks"></div>
+  </section>
+
+  <section class="block wrap" id="wardrobe">
+    <div class="head"><h2>Wardrobe<span class="count" id="itemCount"></span></h2><p>Masks, pets, wings, drip and accessories.</p></div>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search, like mask or pet" aria-label="Search the wardrobe">
+      <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="block wrap" id="how">
+    <div class="head"><h2>How to buy</h2></div>
+    <ol class="how">
+      <li><strong>Add to basket</strong>Pick cars, fits or single pieces.</li>
       <li><strong>Send your offer</strong>Fill in your name and offer, then copy the order.</li>
       <li><strong>Meet and trade</strong>DM me on Discord or call in game. We meet and swap.</li>
     </ol>
   </section>
-
-  <section class="wrap">
-    <div class="toolbar">
-      <input class="search" id="search" type="search" placeholder="Search items, like mask or pet" aria-label="Search items">
-      <div class="chips" id="chips" role="toolbar" aria-label="Filter by type"></div>
-    </div>
-    <div class="layout">
-      <div class="grid" id="grid"></div>
-
-      <aside class="basket" id="basket" aria-label="Your basket">
-        <h2>Your order <button class="close" id="closeBasket" type="button" aria-label="Close basket">×</button></h2>
-        <ul class="lines" id="lines"></ul>
-        <p class="hint" id="emptyHint">Nothing yet. Tap Add on an item.</p>
-        <form id="orderForm" autocomplete="on">
-          <div class="row2">
-            <label for="buyerName">In-game name<input id="buyerName" name="name" required placeholder="John Smith"></label>
-            <label for="buyerId">Your ID<input id="buyerId" name="id" inputmode="numeric" placeholder="1234"></label>
-          </div>
-          <div class="row2">
-            <label for="offer">Your offer<input id="offer" name="offer" required placeholder="$250,000"></label>
-            <label for="payWith">Pay with<select id="payWith" name="pay"><option>Cash</option><option>Tokens</option><option>Cash + tokens</option></select></label>
-          </div>
-          <label for="buyerContact">Your Discord or phone<input id="buyerContact" name="contact" placeholder="discord name or (100) 000-0000"></label>
-          <label for="note">Note (optional)<textarea id="note" name="note" rows="2" placeholder="When you can meet, bundle deals, anything"></textarea></label>
-          <button class="primary" id="makeOrder" type="submit" disabled>Create order message</button>
-        </form>
-        <div class="out" id="out" hidden>
-          <label for="orderText">Your order. Copy it and send it to me.<textarea id="orderText" readonly></textarea></label>
-          <button class="primary" id="copyOrder" type="button">Copy order</button>
-        </div>
-        <div class="contact">
-          <div><span>Discord</span><strong id="discord">mobthemaster</strong><button class="copy" type="button" data-copy="discord">Copy</button></div>
-          <div><span>In-game phone</span><strong id="phone">(100) 000-0077</strong><button class="copy" type="button" data-copy="phone">Copy</button></div>
-          <div><span>Character</span><strong>Playboy Bruce #7763</strong></div>
-        </div>
-      </aside>
-    </div>
-  </section>
 </main>
 
-<div class="mobile-bar"><button class="primary" id="mobileBasket" type="button">View basket (0)</button></div>
+<footer><div class="wrap"><span>Bruce's Locker · Libra RP · in-game trades only</span><span>Discord mobthemaster · Phone (100) 000-0077</span></div></footer>
 
-<footer><div class="wrap">Bruce's Locker sells in-game items on Libra RP only. Trades for in-game cash or tokens. Photos are from my own inventory.</div></footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your basket">
+  <h2>Your order <button class="x" id="closeBag" type="button" aria-label="Close basket">×</button></h2>
+  <ul class="lines" id="lines"></ul>
+  <p class="hint" id="emptyHint">Your basket is empty. Tap Add on anything you like.</p>
+  <form id="orderForm" autocomplete="on">
+    <div class="row2">
+      <label for="buyerName">In-game name<input id="buyerName" name="name" required placeholder="John Smith"></label>
+      <label for="buyerId">Your ID<input id="buyerId" name="id" inputmode="numeric" placeholder="1234"></label>
+    </div>
+    <div class="row2">
+      <label for="offer">Your offer<input id="offer" name="offer" required placeholder="$250,000"></label>
+      <label for="payWith">Pay with<select id="payWith" name="pay"><option>Cash</option><option>Tokens</option><option>Cash + tokens</option></select></label>
+    </div>
+    <label for="buyerContact">Your Discord or phone<input id="buyerContact" name="contact" placeholder="discord name or (100) 000-0000"></label>
+    <label for="note">Note (optional)<textarea id="note" name="note" rows="2" placeholder="When you can meet, bundle deals"></textarea></label>
+    <button class="go" id="makeOrder" type="submit" disabled>Create order</button>
+  </form>
+  <div class="out" id="out" hidden>
+    <label for="orderText">Copy this and send it to me<textarea id="orderText" readonly></textarea></label>
+    <button class="go" id="copyOrder" type="button">Copy order</button>
+  </div>
+  <div class="contact">
+    <div><span>Discord</span><strong id="discord">mobthemaster</strong><button class="copy" type="button" data-copy="discord">Copy</button></div>
+    <div><span>In-game phone</span><strong id="phone">(100) 000-0077</strong><button class="copy" type="button" data-copy="phone">Copy</button></div>
+  </div>
+</aside>
 
 <script src="items.js"></script>
 <script>
 (function () {
-  const items = window.SHOP_ITEMS || [];
-  const byId = Object.fromEntries(items.map(i => [i.id, i]));
+  const cars = window.SHOP_CARS || [], looks = window.SHOP_LOOKS || [], items = window.SHOP_ITEMS || [];
+  const all = {};
+  cars.forEach(c => all[c.id] = { name: c.name, img: c.img, price: c.price, pay: c.pay, kind: "Car" });
+  looks.forEach(l => all[l.id] = { name: l.name + " (full fit)", img: "media/" + l.media + ".jpg", price: null, pay: "either", kind: "Full fit" });
+  items.forEach(i => all[i.id] = { name: i.name + (i.qty > 1 ? " x" + i.qty : ""), img: "img/" + i.id + ".webp", price: i.price, pay: i.pay, kind: i.cat });
   const $ = id => document.getElementById(id);
-  const cats = ["All", ...new Set(items.map(i => i.cat))];
-  let cat = "All", query = "";
+  const payLabel = { cash: "Cash", tokens: "Tokens", either: "Cash or tokens" };
+  const priceText = p => p.price == null ? "Make an offer" : p.pay === "tokens" ? Number(p.price).toLocaleString("en-US") + " tokens" : "$" + Number(p.price).toLocaleString("en-US");
   let basket = [];
-  try { basket = JSON.parse(localStorage.getItem("locker-basket") || "[]").filter(id => byId[id] && !byId[id].sold); } catch (e) {}
-
-  const money = n => "$" + Number(n).toLocaleString("en-US");
-  const payLabel = { cash: "Cash", tokens: "Tokens", either: "Cash / tokens" };
-  const priceText = i => i.price == null ? "Make an offer" : (i.pay === "tokens" ? Number(i.price).toLocaleString("en-US") + " tokens" : money(i.price));
-
-  $("factItems").textContent = items.filter(i => !i.sold).length;
-
-  function save() { try { localStorage.setItem("locker-basket", JSON.stringify(basket)); } catch (e) {} }
-
+  try { basket = JSON.parse(localStorage.getItem("locker-basket-v2") || "[]").filter(id => all[id]); } catch (e) {}
+  const save = () => { try { localStorage.setItem("locker-basket-v2", JSON.stringify(basket)); } catch (e) {} };
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  function renderChips() {
-    const box = $("chips"); box.textContent = "";
-    for (const c of cats) {
-      const n = c === "All" ? items.length : items.filter(i => i.cat === c).length;
-      const b = el("button", "chip", c); b.type = "button"; b.setAttribute("aria-pressed", String(c === cat));
-      b.append(el("span", null, n));
-      b.onclick = () => { cat = c; renderChips(); renderGrid(); };
-      box.append(b);
-    }
+  function paint(b) {
+    const on = basket.includes(b.dataset.id);
+    b.setAttribute("aria-pressed", String(on));
+    if (b.classList.contains("plus")) { b.textContent = on ? "✓" : "+"; b.setAttribute("aria-label", (on ? "Remove " : "Add ") + all[b.dataset.id].name); }
+    else b.textContent = on ? "Added" : "Add to basket";
+  }
+  function addButton(id, plus) {
+    const b = el("button", "add" + (plus ? " plus" : "")); b.type = "button"; b.dataset.id = id;
+    b.onclick = () => toggle(id); paint(b); return b;
+  }
+  function priceRow(p) {
+    const w = el("div", "meta");
+    w.append(el("span", "price" + (p.price == null ? " offer" : ""), priceText(p)), el("span", "pay " + p.pay, payLabel[p.pay] || "Cash or tokens"));
+    return w;
   }
 
+  // garage
+  $("carCount").textContent = cars.length;
+  cars.forEach(c => {
+    const lot = el("article", "lot" + (c.sold ? " sold" : ""));
+    const shot = el("div", "shot" + (c.render ? " render" : ""));
+    if (c.video) {
+      const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.poster = c.img; v.src = c.video; v.setAttribute("aria-label", c.name);
+      shot.append(v);
+    } else { const i = el("img"); i.src = c.img; i.alt = c.name; i.loading = "lazy"; shot.append(i); }
+    const info = el("div", "info");
+    const parts = c.name.split(" ");
+    info.append(el("p", "make", parts[0]), el("h3", null, parts.slice(1).join(" ")), el("p", "sub", c.sub));
+    const row = el("div", "row"); row.append(priceRow(c), addButton(c.id));
+    info.append(row); lot.append(shot, info); $("cars").append(lot);
+  });
+
+  // fits: play only when on screen
+  $("fitCount").textContent = looks.length;
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .25 }) : null;
+  looks.forEach(l => {
+    const f = el("article", "fit");
+    const v = el("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/" + l.media + ".jpg"; v.src = "media/" + l.media + ".mp4"; v.setAttribute("aria-label", l.name);
+    if (io) io.observe(v); else v.autoplay = true;
+    const cap = el("div", "cap"); const t = el("div"); t.append(el("strong", null, l.name), el("small", null, "Full fit · make an offer"));
+    cap.append(t, addButton(l.id, true)); f.append(v, cap); $("looks").append(f);
+  });
+
+  // wardrobe
+  const cats = ["All", ...new Set(items.map(i => i.cat))];
+  let cat = "All", query = "";
+  $("itemCount").textContent = items.filter(i => !i.sold).length;
+  function renderChips() {
+    $("chips").textContent = "";
+    cats.forEach(c => { const b = el("button", "chip", c); b.type = "button"; b.setAttribute("aria-pressed", String(c === cat)); b.onclick = () => { cat = c; renderChips(); renderGrid(); }; $("chips").append(b); });
+  }
   function renderGrid() {
     const grid = $("grid"); grid.textContent = "";
     const q = query.trim().toLowerCase();
     const list = items.filter(i => (cat === "All" || i.cat === cat) && (!q || (i.name + " " + i.cat).toLowerCase().includes(q)));
-    if (!list.length) { grid.append(el("p", "empty", "No items match. Try another word.")); return; }
-    for (const i of list) {
-      const card = el("article", "card" + (i.sold ? " sold" : ""));
-      const pic = el("div", "pic");
-      const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; img.loading = "lazy"; img.width = 264; img.height = 216;
-      pic.append(img, el("span", "tag", i.sold ? "Sold" : i.cat));
-      if (i.qty > 1) pic.append(el("span", "qty", "x" + i.qty));
-      const body = el("div", "body");
-      body.append(el("h3", null, i.name));
-      const meta = el("div", "meta");
-      meta.append(el("span", "price" + (i.price == null ? " offer" : ""), priceText(i)), el("span", "pay " + i.pay, payLabel[i.pay] || "Cash / tokens"));
-      const add = el("button", "add"); add.type = "button";
-      const inB = basket.includes(i.id);
-      add.setAttribute("aria-pressed", String(inB)); add.textContent = i.sold ? "Sold" : inB ? "Added ✓" : "Add";
-      add.onclick = () => toggle(i.id);
-      body.append(meta, add);
-      card.append(pic, body);
-      grid.append(card);
-    }
+    if (!list.length) { grid.append(el("p", "empty", "Nothing matches. Try another word.")); return; }
+    list.forEach(i => {
+      const card = el("article", "item" + (i.sold ? " sold" : ""));
+      const pic = el("div", "pic"); const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = i.name; img.loading = "lazy"; img.width = 264; img.height = 216;
+      pic.append(img, el("span", "badge", i.sold ? "Sold" : i.cat)); if (i.qty > 1) pic.append(el("span", "qty", "x" + i.qty));
+      const l1 = el("div", "line1"); const t = el("div"); t.append(el("h3", null, i.name), priceRow(i));
+      l1.append(t, addButton(i.id, true));
+      card.append(pic, l1); grid.append(card);
+    });
   }
-
-  function toggle(id) {
-    basket = basket.includes(id) ? basket.filter(x => x !== id) : [...basket, id];
-    save(); renderGrid(); renderBasket();
-  }
-
-  function renderBasket() {
-    const lines = $("lines"); lines.textContent = "";
-    for (const id of basket) {
-      const i = byId[id];
-      const li = el("li");
-      const img = el("img"); img.src = "img/" + i.id + ".webp"; img.alt = "";
-      const name = el("span", null, i.name + (i.qty > 1 ? " x" + i.qty : ""));
-      const rm = el("button", null, "Remove"); rm.type = "button"; rm.onclick = () => toggle(id);
-      li.append(img, name, rm); lines.append(li);
-    }
-    $("emptyHint").hidden = basket.length > 0;
-    $("count").textContent = basket.length;
-    $("mobileBasket").textContent = "View basket (" + basket.length + ")";
-    $("makeOrder").disabled = basket.length === 0;
-    $("out").hidden = true;
-  }
-
   $("search").addEventListener("input", e => { query = e.target.value; renderGrid(); });
 
+  // basket
+  function toggle(id) {
+    const adding = !basket.includes(id);
+    basket = adding ? [...basket, id] : basket.filter(x => x !== id);
+    save(); document.querySelectorAll('.add[data-id="' + id + '"]').forEach(paint); renderBasket();
+    if (adding) toast("Added " + all[id].name);
+  }
+  function renderBasket() {
+    const lines = $("lines"); lines.textContent = "";
+    basket.forEach(id => {
+      const p = all[id]; const li = el("li"); const img = el("img"); img.src = p.img; img.alt = "";
+      const t = el("div"); t.append(el("div", null, p.name), el("small", null, p.kind));
+      const rm = el("button", null, "Remove"); rm.type = "button"; rm.onclick = () => toggle(id);
+      li.append(img, t, rm); lines.append(li);
+    });
+    $("emptyHint").hidden = basket.length > 0; $("count").textContent = basket.length; $("makeOrder").disabled = !basket.length; $("out").hidden = true;
+  }
   $("orderForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const list = basket.map(id => { const i = byId[id]; return "- " + i.name + (i.qty > 1 ? " x" + i.qty : "") + (i.price != null ? " (" + priceText(i) + ")" : ""); });
-    const text = [
-      "Bruce's Locker order",
-      "From: " + f.get("name") + (f.get("id") ? " #" + f.get("id") : ""),
-      "Contact: " + (f.get("contact") || "-"),
-      "Items:", ...list,
-      "Offer: " + f.get("offer") + " (" + f.get("pay") + ")",
-      f.get("note") ? "Note: " + f.get("note") : ""
-    ].filter(Boolean).join("\n");
-    $("orderText").value = text;
-    $("out").hidden = false;
-    $("orderText").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    e.preventDefault(); const f = new FormData(e.target);
+    const text = ["Bruce's Locker order", "From: " + f.get("name") + (f.get("id") ? " #" + f.get("id") : ""), "Contact: " + (f.get("contact") || "-"), "Wants:",
+      ...basket.map(id => "- " + all[id].name + (all[id].price != null ? " (" + priceText(all[id]) + ")" : "")),
+      "Offer: " + f.get("offer") + " (" + f.get("pay") + ")", f.get("note") ? "Note: " + f.get("note") : ""].filter(Boolean).join("\n");
+    $("orderText").value = text; $("out").hidden = false; $("orderText").scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
+  let tt;
+  function toast(msg) { let t = document.querySelector(".toast"); if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 1800); }
+  async function copy(text, done, field) { try { await navigator.clipboard.writeText(text); toast(done); } catch (e) { if (field) { field.focus(); field.select(); } toast("Select the text and copy it"); } }
+  $("copyOrder").onclick = () => copy($("orderText").value, "Copied. Send it to mobthemaster on Discord", $("orderText"));
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent, "Copied " + $(b.dataset.copy).textContent));
 
-  let toastTimer;
-  function toast(msg) {
-    let t = document.querySelector(".toast");
-    if (!t) { t = el("div", "toast"); t.setAttribute("role", "status"); document.body.append(t); }
-    t.textContent = msg; t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
-  }
-  async function copy(text, done, field) {
-    try { await navigator.clipboard.writeText(text); toast(done); }
-    catch (e) { if (field && field.select) { field.focus(); field.select(); } toast("Select the text and copy it"); }
-  }
-  $("copyOrder").onclick = () => copy($("orderText").value, "Order copied. Send it to mobthemaster on Discord.", $("orderText"));
-  document.querySelectorAll("[data-copy]").forEach(b => {
-    b.onclick = () => copy($(b.dataset.copy).textContent, "Copied " + $(b.dataset.copy).textContent);
-  });
-
-  const basketEl = $("basket");
-  const open = () => basketEl.classList.add("open");
-  $("openBasket").onclick = () => { if (matchMedia("(max-width: 960px)").matches) open(); else basketEl.scrollIntoView({ behavior: "smooth" }); };
-  $("mobileBasket").onclick = open;
-  $("closeBasket").onclick = () => basketEl.classList.remove("open");
+  const open = on => { $("drawer").classList.toggle("on", on); $("scrim").classList.toggle("on", on); };
+  $("openBag").onclick = () => open(true); $("closeBag").onclick = () => open(false); $("scrim").onclick = () => open(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+  const nav = $("nav"); const onScroll = () => nav.classList.toggle("solid", scrollY > 40); addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const hv = $("heroVid"); hv.removeAttribute("autoplay"); hv.pause(); }
 
   renderChips(); renderGrid(); renderBasket();
 })();
